@@ -150,7 +150,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .list > *:last-child { border-bottom: none; }
 .list .ic { color: var(--azure); }
 .list .grow { flex: 1; min-width: 0; }
-.list .end { color: var(--tab-off); }
+.list .end { color: var(--azure); }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .stack { display: flex; flex-direction: column; gap: 12px; }
 .stack-sm { display: flex; flex-direction: column; gap: 6px; }
@@ -206,7 +206,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .hero-auth { text-align: center; padding: 40px 0 10px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .hero-auth h1 { margin: 0; font-size: 26px; color: var(--gulf); }
 .empty { text-align: center; padding: 30px 16px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.empty .ic { color: var(--pale); }
+.empty .ic { color: var(--azure); }
 .coupon-card { padding: 16px; display: flex; gap: 14px; align-items: center; position: relative; }
 .coupon-card::before, .coupon-card::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 8px; background: #E9F3FB; }
 .coupon-card::before { left: -8px; } .coupon-card::after { right: -8px; }
