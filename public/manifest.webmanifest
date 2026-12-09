@@ -1,0 +1,9 @@
+{
+  "name": "Khaleeji",
+  "short_name": "Khaleeji",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F8FC",
+  "theme_color": "#F3F8FC",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
