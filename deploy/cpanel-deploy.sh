@@ -14,6 +14,9 @@ done
 [ -z "$PHP" ] && { echo "No PHP 8.2+ found"; exit 1; }
 echo "Using $PHP ($($PHP -r 'echo PHP_VERSION;'))"
 
+# Drop caches first: they hold absolute paths and break if the folder moves.
+rm -f bootstrap/cache/config.php bootstrap/cache/routes-*.php bootstrap/cache/events.php
+
 if [ ! -f .env ]; then
   cp deploy/env.production .env
   "$PHP" artisan key:generate --force
@@ -24,6 +27,7 @@ chmod -R ug+rwX storage bootstrap/cache database
 
 "$PHP" artisan migrate --force
 "$PHP" artisan db:seed --force
+rm -f public/storage
 "$PHP" artisan storage:link || true
 "$PHP" artisan optimize:clear
 "$PHP" artisan optimize
