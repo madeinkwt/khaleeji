@@ -23,6 +23,10 @@ Route::get('/packages', [PackageController::class, 'index'])->name('packages');
 Route::get('/coupons', [CouponController::class, 'index'])->name('coupons');
 Route::get('/faq', [AccountController::class, 'faq'])->name('faq');
 
+Route::get('/pay/app/{uuid}', [PaymentController::class, 'appDemo'])->name('pay.app');
+Route::post('/pay/app/{uuid}', [PaymentController::class, 'appDemoComplete'])->middleware('throttle:20,1');
+Route::get('/pay/app/{uuid}/done', [PaymentController::class, 'appDone'])->name('pay.app.done');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'sendCode'])->middleware('throttle:10,1');

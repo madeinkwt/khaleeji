@@ -33,6 +33,41 @@ class PaymentController extends Controller
         return $this->finish($payment->fresh());
     }
 
+    /**
+     * Payment page opened by the mobile app in a web view. The random payment
+     * UUID is the only key, so these pages need no web login. When done we
+     * land on /pay/app/{uuid}/done, which the app watches for and closes.
+     */
+    public function appDemo(string $uuid)
+    {
+        $payment = Payment::where('uuid', $uuid)->where('channel', 'app')->firstOrFail();
+        if ($payment->status !== 'pending') {
+            return redirect()->route('pay.app.done', $payment->uuid);
+        }
+
+        return view('pay.demo', compact('payment'));
+    }
+
+    public function appDemoComplete(Request $request, string $uuid)
+    {
+        abort_unless(config('khaleeji.payment_gateway') === 'demo', 404);
+        $payment = Payment::where('uuid', $uuid)->where('channel', 'app')->firstOrFail();
+        if ($request->input('result') === 'paid') {
+            Payments::succeed($payment, 'DEMO-'.strtoupper(substr($uuid, 0, 8)));
+        } else {
+            Payments::fail($payment);
+        }
+
+        return redirect()->route('pay.app.done', $payment->uuid);
+    }
+
+    public function appDone(string $uuid)
+    {
+        $payment = Payment::where('uuid', $uuid)->where('channel', 'app')->firstOrFail();
+
+        return view('pay.done', ['ok' => $payment->status === 'paid', 'payment' => $payment]);
+    }
+
     private function finish(Payment $payment)
     {
         $ok = $payment->status === 'paid';

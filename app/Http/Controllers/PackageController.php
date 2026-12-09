@@ -6,9 +6,9 @@ use App\Models\Mosque;
 use App\Models\Package;
 use App\Models\Subscription;
 use App\Services\Payments;
-use App\Services\Wallet;
+use App\Services\Purchases;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use RuntimeException;
 use Illuminate\Validation\Rule;
 
 class PackageController extends Controller
@@ -44,28 +44,13 @@ class PackageController extends Controller
             'auto_renew' => 'nullable|boolean',
         ], ['address_id.required_if' => __('app.select_address'), 'mosque_id.required_if' => __('app.select_mosque')]);
 
-        $payload = [
-            'package_id' => $package->id,
-            'destination' => $data['destination'],
-            'address_id' => $data['destination'] === 'home' ? $data['address_id'] : null,
-            'mosque_id' => $data['destination'] === 'mosque' ? $data['mosque_id'] : null,
-            'auto_renew' => $request->boolean('auto_renew'),
-        ];
-        $price = (float) $package->price;
-
-        if ($data['payment_method'] === 'wallet') {
-            if ((float) $user->wallet_balance < $price) {
-                return back()->with('err', __('app.wallet_insufficient'));
-            }
-            DB::transaction(function () use ($user, $price, $payload, $package) {
-                Wallet::debit($user, $price, 'payment', ['description' => $package->tr('name')]);
-                Payments::fulfil($user, 'subscription', $payload, 'wallet', $price);
-            });
-
-            return redirect()->route('subscriptions')->with('ok', __('app.subscription_started'));
+        try {
+            $url = Purchases::subscribe($user, $package, $data + ['auto_renew' => $request->boolean('auto_renew')]);
+        } catch (RuntimeException $e) {
+            return back()->with('err', $e->getMessage());
         }
 
-        return redirect(Payments::start($user, 'subscription', $price, $data['payment_method'], $payload));
+        return $url ? redirect($url) : redirect()->route('subscriptions')->with('ok', __('app.subscription_started'));
     }
 
     public function mine(Request $request)

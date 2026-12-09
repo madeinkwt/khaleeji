@@ -8,9 +8,24 @@ use Illuminate\Support\Collection;
 /** Session cart: product id => quantity. */
 class Cart
 {
+    /** Items supplied directly (mobile API), used instead of the session. */
+    private static ?array $override = null;
+
+    /** @param array<int, int> $items product id => quantity */
+    public static function useItems(array $items): void
+    {
+        $clean = [];
+        foreach ($items as $id => $qty) {
+            if ((int) $qty > 0) {
+                $clean[(int) $id] = min((int) $qty, 999);
+            }
+        }
+        static::$override = $clean;
+    }
+
     public static function items(): array
     {
-        return session('cart', []);
+        return static::$override ?? session('cart', []);
     }
 
     public static function set(int $productId, int $qty): void
@@ -31,6 +46,11 @@ class Cart
 
     public static function clear(): void
     {
+        if (static::$override !== null) {
+            static::$override = [];
+
+            return;
+        }
         session()->forget('cart');
     }
 

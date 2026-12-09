@@ -16,7 +16,7 @@ class Payments
     public const ONLINE_METHODS = ['knet', 'card', 'apple_pay'];
 
     /** Create a pending online payment and return the URL to send the customer to. */
-    public static function start(User $user, string $purpose, float $amount, string $method, array $payload): string
+    public static function start(User $user, string $purpose, float $amount, string $method, array $payload, string $channel = 'web'): string
     {
         $payment = Payment::create([
             'uuid' => (string) Str::uuid(),
@@ -26,9 +26,10 @@ class Payments
             'amount' => round($amount, 3),
             'method' => $method,
             'gateway' => config('khaleeji.payment_gateway'),
+            'channel' => $channel,
         ]);
 
-        return route('pay.demo', $payment->uuid);
+        return $channel === 'app' ? route('pay.app', $payment->uuid) : route('pay.demo', $payment->uuid);
     }
 
     /** Mark a payment paid and deliver what was bought. Safe to call twice. */

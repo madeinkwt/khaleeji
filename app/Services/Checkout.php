@@ -16,7 +16,7 @@ class Checkout
      * Turn the cart into an order. Returns [order, redirectUrl|null].
      * Wallet orders are paid at once; online orders wait for the gateway.
      */
-    public static function placeOrder(User $user, array $data): array
+    public static function placeOrder(User $user, array $data, string $channel = 'web'): array
     {
         $mosque = $data['destination'] === 'mosque';
         $lines = Cart::lines($mosque);
@@ -88,6 +88,6 @@ class Checkout
             return [$order->fresh(), null];
         }
 
-        return [$order, Payments::start($user, 'order', $total, $method, ['order_id' => $order->id])];
+        return [$order, Payments::start($user, 'order', $total, $method, ['order_id' => $order->id], $channel)];
     }
 }
