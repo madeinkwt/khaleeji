@@ -31,10 +31,12 @@ class DatabaseSeeder extends Seeder
                 'is_admin' => true,
             ]);
             $line = 'Admin login: '.env('ADMIN_EMAIL', 'admin@nrunited.com')." / {$password}";
-            $this->command?->warn($line);
-            if (! env('ADMIN_PASSWORD')) {
-                // Read this once in cPanel File Manager, then delete the file.
+            if (env('ADMIN_PASSWORD')) {
+                $this->command?->info('Admin user created: '.env('ADMIN_EMAIL', 'admin@nrunited.com'));
+            } else {
+                // Read this once in cPanel File Manager, then delete the file. Never printed to logs.
                 file_put_contents(storage_path('admin-password.txt'), $line.PHP_EOL);
+                $this->command?->info('Admin login written to storage/admin-password.txt');
             }
         }
 
