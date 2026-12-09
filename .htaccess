@@ -4,3 +4,8 @@
     RewriteRule ^(.*)$ public/$1 [L]
 </IfModule>
 Options -Indexes
+
+# Use PHP 8.3 on cPanel (EasyApache). Harmless elsewhere.
+<IfModule mime_module>
+    AddHandler application/x-httpd-ea-php83 .php .php8 .phtml
+</IfModule>
