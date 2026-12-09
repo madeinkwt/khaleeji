@@ -1,7 +1,7 @@
 {
   "name": "Khaleeji",
   "short_name": "Khaleeji",
-  "start_url": "/",
+  "start_url": "/home",
   "display": "standalone",
   "background_color": "#F3F8FC",
   "theme_color": "#F3F8FC",

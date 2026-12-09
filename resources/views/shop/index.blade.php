@@ -1,4 +1,4 @@
-<x-layouts.app :title="__('app.shop')">
+<x-layouts.app wide :title="__('app.shop')">
   <x-topbar :title="$forMosque ? __('app.mosque_products') : __('app.shop')"/>
 
   <div class="glass seg">

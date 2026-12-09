@@ -1,4 +1,4 @@
-@props(["title" => null, "noTabs" => false])
+@props(["title" => null, "noTabs" => false, "wide" => false])
 @php $rtl = app()->getLocale() === 'ar'; @endphp
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
@@ -42,7 +42,10 @@
 </script>
 </head>
 <body>
-<main class="app">
+@unless ($noTabs)
+  <x-deskbar/>
+@endunless
+<main @class(['app', 'wide' => $wide, 'has-deskbar' => ! $noTabs])>
   @if (session('ok'))
     <div class="glass flash" x-data="{ s: true }" x-show="s" x-init="setTimeout(() => s = false, 3500)">{{ session('ok') }}</div>
   @endif

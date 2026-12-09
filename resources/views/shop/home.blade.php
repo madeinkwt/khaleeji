@@ -1,4 +1,4 @@
-<x-layouts.app>
+<x-layouts.app wide>
   <x-topbar/>
 
   @forelse ($banners as $banner)

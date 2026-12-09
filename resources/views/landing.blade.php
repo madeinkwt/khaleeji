@@ -1,0 +1,114 @@
+<x-layouts.app noTabs wide>
+  <header class="glass land-nav">
+    <a href="{{ route('landing') }}" class="brand"><x-logo :size="30"/>{{ __('app.brand') }}</a>
+    <nav class="land-links">
+      <a href="#how">{{ __('land.nav_how') }}</a>
+      <a href="#products">{{ __('land.nav_products') }}</a>
+      <a href="#packages">{{ __('app.packages') }}</a>
+      <a href="#faq">{{ __('app.faq') }}</a>
+    </nav>
+    <div class="deskbar-end">
+      <a class="round-btn" href="{{ route('lang', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" aria-label="{{ __('app.language') }}"><x-ico name="globe"/></a>
+      <a class="btn btn-sm" href="{{ route('shop') }}">{{ __('app.order_now') }}</a>
+    </div>
+  </header>
+
+  <section class="land-hero">
+    <div class="land-hero-text">
+      <span class="pill">{{ __('land.hero_tag') }}</span>
+      <h1>{{ __('land.hero_title') }}</h1>
+      <p class="muted">{{ __('land.hero_sub') }}</p>
+      <div class="land-cta">
+        <a class="btn" href="{{ route('shop') }}"><x-ico name="bag" :size="20"/>{{ __('app.order_now') }}</a>
+        <a class="btn btn-ghost" href="{{ route('shop', ['for' => 'mosque']) }}"><x-ico name="mosque" :size="20"/>{{ __('land.cta_mosque') }}</a>
+      </div>
+      <div class="land-stores">
+        <span class="glass store"><x-ico name="phone" :size="18"/>{{ __('land.app_soon') }}</span>
+      </div>
+    </div>
+    <div class="glass-tint land-hero-art" aria-hidden="true">
+      <x-product-art shape="bottle" :height="120"/>
+      <x-product-art shape="gallon" :height="190"/>
+      <x-product-art shape="carton" :height="120"/>
+    </div>
+  </section>
+
+  <section class="land-features">
+    @foreach ([['home', 'f_home'], ['mosque', 'f_mosque'], ['calendar', 'f_packages'], ['wallet', 'f_wallet'], ['ticket', 'f_coupons'], ['star', 'f_points']] as [$icon, $key])
+      <div class="glass card land-feature">
+        <span class="land-ic"><x-ico :name="$icon" :size="28"/></span>
+        <strong>{{ __('land.'.$key) }}</strong>
+        <span class="muted small">{{ __('land.'.$key.'_d', ['earn' => $earn, 'redeem' => $redeem]) }}</span>
+      </div>
+    @endforeach
+  </section>
+
+  <section id="how" class="stack">
+    <div class="section-title"><h2>{{ __('land.how_title') }}</h2></div>
+    <div class="land-steps">
+      @foreach (['bag', 'pin', 'gallon'] as $i => $icon)
+        <div class="glass card land-step">
+          <span class="land-num">{{ $i + 1 }}</span>
+          <x-ico :name="$icon" :size="34"/>
+          <strong>{{ __('land.step'.($i + 1)) }}</strong>
+          <span class="muted small">{{ __('land.step'.($i + 1).'_d') }}</span>
+        </div>
+      @endforeach
+    </div>
+  </section>
+
+  @if ($featured->isNotEmpty())
+    <section id="products" class="stack">
+      <div class="section-title"><h2>{{ __('app.best_sellers') }}</h2><a href="{{ route('shop') }}">{{ __('app.see_all') }}</a></div>
+      <div class="products land-products">
+        @foreach ($featured as $product)
+          <x-product-card :product="$product"/>
+        @endforeach
+      </div>
+    </section>
+  @endif
+
+  @if ($packages->isNotEmpty())
+    <section id="packages" class="stack">
+      <div class="section-title"><h2>{{ __('app.packages') }}</h2><a href="{{ route('packages') }}">{{ __('app.see_all') }}</a></div>
+      <div class="land-packages">
+        @foreach ($packages as $package)
+          <a href="{{ route('packages.show', $package) }}" class="glass card stack-sm land-package">
+            <div class="row-between"><strong>{{ $package->tr('name') }}</strong><span class="pill">{{ __('app.'.$package->period) }}</span></div>
+            <span class="muted small">{{ trans_choice('app.deliveries_per', $package->deliveries, ['count' => $package->deliveries]) }}</span>
+            <div><span class="price" style="font-size:22px">{{ money($package->price) }} {{ __('app.kwd') }}</span> @if ($package->old_price)<span class="old-price">{{ money($package->old_price) }}</span>@endif</div>
+            <span class="btn btn-sm">{{ __('app.subscribe') }}</span>
+          </a>
+        @endforeach
+      </div>
+    </section>
+  @endif
+
+  @if ($faqs->isNotEmpty())
+    <section id="faq" class="stack">
+      <div class="section-title"><h2>{{ __('app.faq') }}</h2></div>
+      <div class="land-faq" x-data="{ open: null }">
+        @foreach ($faqs as $faq)
+          <button type="button" class="glass card land-q" @click="open = open === {{ $faq->id }} ? null : {{ $faq->id }}">
+            <span class="row-between"><strong>{{ $faq->tr('question') }}</strong><x-ico name="plus" :size="16"/></span>
+            <span class="muted small" x-show="open === {{ $faq->id }}" x-cloak>{{ $faq->tr('answer') }}</span>
+          </button>
+        @endforeach
+      </div>
+    </section>
+  @endif
+
+  <section class="glass-tint land-final">
+    <div>
+      <h2>{{ __('land.final_title') }}</h2>
+      <p class="muted">{{ __('land.final_sub') }}</p>
+    </div>
+    <a class="btn" href="{{ route('shop') }}">{{ __('app.order_now') }}</a>
+  </section>
+
+  <footer class="land-footer muted small">
+    <span class="brand" style="font-size:16px"><x-logo :size="22"/>{{ __('app.brand') }}</span>
+    <span>© {{ date('Y') }} {{ __('app.brand') }}</span>
+    <a href="{{ route('faq') }}">{{ __('app.contact_us') }}</a>
+  </footer>
+</x-layouts.app>

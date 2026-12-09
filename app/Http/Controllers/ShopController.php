@@ -10,6 +10,21 @@ use Illuminate\Http\Request;
 
 class ShopController extends Controller
 {
+    public function landing()
+    {
+        if (auth()->check() && ! request()->has('preview')) {
+            return redirect()->route('home');
+        }
+
+        return view('landing', [
+            'featured' => Product::active()->where('is_featured', true)->take(4)->get(),
+            'packages' => \App\Models\Package::active()->with('product')->take(3)->get(),
+            'faqs' => \App\Models\Faq::active()->take(4)->get(),
+            'earn' => (int) \App\Models\Setting::get('points_per_kwd'),
+            'redeem' => (int) \App\Models\Setting::get('points_per_kwd_redeem'),
+        ]);
+    }
+
     public function home()
     {
         return view('shop.home', [

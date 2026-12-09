@@ -13,7 +13,8 @@ use App\Http\Controllers\ShopController;
 use App\Http\Controllers\WalletController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [ShopController::class, 'home'])->name('home');
+Route::get('/', [ShopController::class, 'landing'])->name('landing');
+Route::get('/home', [ShopController::class, 'home'])->name('home');
 Route::get('/shop', [ShopController::class, 'shop'])->name('shop');
 Route::get('/cart', [ShopController::class, 'cart'])->name('cart');
 Route::post('/cart', [ShopController::class, 'setCart'])->name('cart.set');
