@@ -56,7 +56,7 @@ class _LoginScreenState extends State<LoginScreen> {
                 height: 50,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: Colors.white.withValues(alpha: .75), borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: K.page, borderRadius: BorderRadius.circular(14)),
                 child: const Text('+965', style: TextStyle(fontWeight: FontWeight.w700, color: K.gulf)),
               ),
               const SizedBox(width: 8),

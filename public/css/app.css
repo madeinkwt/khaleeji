@@ -13,10 +13,11 @@
   --line: #E3EEF8;
   --tab-off: #B7D3EA;
   --warn: #C0573E;
-  --glass: rgba(255, 255, 255, .45);
-  --glass-strong: rgba(255, 255, 255, .7);
-  --glass-border: rgba(255, 255, 255, .8);
-  --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, .95), 0 8px 24px rgba(47, 155, 232, .12);
+  --page: #F5F9FC;
+  --glass: #FFFFFF;
+  --glass-strong: #FFFFFF;
+  --glass-border: #E6EFF8;
+  --glass-shadow: 0 4px 16px rgba(47, 155, 232, .08);
   --blur: blur(18px) saturate(170%);
   --radius: 18px;
 }
@@ -28,13 +29,7 @@ body {
   min-height: 100vh;
   font-family: "Readex Pro", "Almarai", system-ui, sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(circle at 15% 8%, #CFE7FB 0, rgba(207, 231, 251, 0) 40%),
-    radial-gradient(circle at 95% 35%, #BFE0FA 0, rgba(191, 224, 250, 0) 38%),
-    radial-gradient(circle at 5% 70%, #D7EBFC 0, rgba(215, 235, 252, 0) 42%),
-    radial-gradient(circle at 80% 95%, #C6E2FA 0, rgba(198, 226, 250, 0) 40%),
-    linear-gradient(180deg, #F4F9FD 0%, #E6F1FA 100%);
-  background-attachment: fixed;
+  background: var(--page);
 }
 [lang="ar"] body, body[dir="rtl"] { font-family: "Almarai", "Readex Pro", system-ui, sans-serif; }
 a { color: inherit; text-decoration: none; }
@@ -55,11 +50,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border-radius: var(--radius);
 }
 .glass-tint {
-  background: rgba(47, 155, 232, .14);
-  -webkit-backdrop-filter: var(--blur);
-  backdrop-filter: var(--blur);
-  border: 1px solid rgba(255, 255, 255, .7);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .9), 0 8px 24px rgba(47, 155, 232, .12);
+  background: #E8F3FC;
+  border: 1px solid #DCEBF8;
+  box-shadow: 0 4px 16px rgba(47, 155, 232, .08);
   border-radius: 22px;
 }
 .card { padding: 16px; }
@@ -160,11 +153,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .field label { font-size: 13px; font-weight: 700; color: var(--muted); }
 .input, select.input, textarea.input {
   width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--glass-border);
-  background: rgba(255, 255, 255, .75); box-shadow: inset 0 1px 2px rgba(31, 59, 92, .06); outline: none; font-size: 15px;
+  background: var(--page); box-shadow: inset 0 1px 2px rgba(31, 59, 92, .06); outline: none; font-size: 15px;
 }
 .input:focus { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(47, 155, 232, .18); }
 .phone-input { display: flex; align-items: center; gap: 8px; }
-.phone-input .cc { padding: 0 14px; min-height: 48px; display: flex; align-items: center; border-radius: 14px; background: rgba(255, 255, 255, .75); border: 1px solid var(--glass-border); font-weight: 700; color: var(--gulf); direction: ltr; }
+.phone-input .cc { padding: 0 14px; min-height: 48px; display: flex; align-items: center; border-radius: 14px; background: var(--page); border: 1px solid var(--glass-border); font-weight: 700; color: var(--gulf); direction: ltr; }
 .otp { letter-spacing: 12px; text-align: center; font-size: 24px; font-weight: 800; direction: ltr; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .error { color: var(--warn); font-size: 13px; }
@@ -194,7 +187,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Bottom sheet */
 .sheet-wrap { position: fixed; inset: 0; z-index: 50; background: rgba(31, 59, 92, .18); display: flex; align-items: flex-end; justify-content: center; }
-.sheet { width: 100%; max-width: 480px; padding: 20px 18px 28px; border-radius: 28px 28px 0 0; background: rgba(255, 255, 255, .82); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 -10px 40px rgba(47, 155, 232, .18); display: flex; flex-direction: column; gap: 14px; }
+.sheet { width: 100%; max-width: 480px; padding: 20px 18px 28px; border-radius: 28px 28px 0 0; background: #FFFFFF; -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); box-shadow: 0 -10px 40px rgba(47, 155, 232, .18); display: flex; flex-direction: column; gap: 14px; }
 
 /* Sticky action at the bottom of forms */
 .sticky-action { position: sticky; bottom: 96px; z-index: 5; }
@@ -208,7 +201,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .empty { text-align: center; padding: 30px 16px; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .empty .ic { color: var(--azure); }
 .coupon-card { padding: 16px; display: flex; gap: 14px; align-items: center; position: relative; }
-.coupon-card::before, .coupon-card::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 8px; background: #E9F3FB; }
+.coupon-card::before, .coupon-card::after { content: ""; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 8px; background: var(--page); }
 .coupon-card::before { left: -8px; } .coupon-card::after { right: -8px; }
 .ltr { direction: ltr; unicode-bidi: isolate; }
 

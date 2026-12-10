@@ -65,7 +65,7 @@ class OrderScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: Loader<Map<String, dynamic>>(
         load: () => s.api.get('/orders/$number'),
         builder: (context, data, reload) {

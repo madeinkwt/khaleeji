@@ -237,9 +237,9 @@ class _Chip extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: on ? K.azure.withValues(alpha: .16) : Colors.white.withValues(alpha: .55),
+              color: on ? K.azure.withValues(alpha: .16) : Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white.withValues(alpha: .8)),
+              border: Border.all(color: K.border),
             ),
             child: Text(label, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: on ? K.gulf : K.muted2)),
           ),

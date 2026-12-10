@@ -167,7 +167,7 @@ class _WalletScreenState extends State<WalletScreen> {
     final s = Provider.of<AppState>(context);
     if (!s.loggedIn) return LoginPrompt(title: s.t('wallet'));
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: Loader<Map<String, dynamic>>(
         key: ValueKey('wallet-$version'),
         load: () => s.api.get('/wallet'),
@@ -190,8 +190,8 @@ class _WalletScreenState extends State<WalletScreen> {
                   label: Text('$v ${s.t('kwd')}'),
                   selected: amount.text == '$v',
                   selectedColor: K.azure.withValues(alpha: .16),
-                  backgroundColor: Colors.white.withValues(alpha: .6),
-                  side: const BorderSide(color: Colors.white),
+                  backgroundColor: Colors.white,
+                  side: const BorderSide(color: K.border),
                   showCheckmark: false,
                   onSelected: (_) => setState(() => amount.text = '$v'),
                 ),
@@ -228,7 +228,7 @@ class PointsScreen extends StatelessWidget {
     final s = Provider.of<AppState>(context);
     if (!s.loggedIn) return LoginPrompt(title: s.t('points'));
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: Loader<Map<String, dynamic>>(
         load: () => s.api.get('/points'),
         builder: (context, data, reload) {
@@ -278,7 +278,7 @@ class _AddressesScreenState extends State<AddressesScreen> {
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: Loader<Map<String, dynamic>>(
         key: ValueKey('addr-$version'),
         load: () => s.api.get('/addresses'),
@@ -445,7 +445,7 @@ class PackagesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: Loader<Map<String, dynamic>>(
         load: () => s.api.get('/packages'),
         builder: (context, data, reload) {
@@ -636,7 +636,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: Loader<Map<String, dynamic>>(
         key: ValueKey('subs-$version'),
         load: () => s.api.get('/subscriptions'),
@@ -680,7 +680,7 @@ class FaqScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: Loader<Map<String, dynamic>>(
         load: () => s.api.get('/faq'),
         builder: (context, data, reload) {

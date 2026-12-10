@@ -25,7 +25,7 @@ class _PayScreenState extends State<PayScreen> {
     super.initState();
     controller = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(K.ice)
+      ..setBackgroundColor(K.page)
       ..setNavigationDelegate(NavigationDelegate(
         onPageStarted: (_) => setState(() => loading = true),
         onPageFinished: (url) {
@@ -44,9 +44,9 @@ class _PayScreenState extends State<PayScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       appBar: AppBar(
-        backgroundColor: K.ice,
+        backgroundColor: K.page,
         elevation: 0,
         title: Text(t(context, 'pay_title'), style: const TextStyle(color: K.gulf, fontWeight: FontWeight.w700)),
         centerTitle: true,

@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart' show GlobalWidgetsLocalizations;
@@ -39,15 +37,15 @@ class KhaleejiApp extends StatelessWidget {
       localizationsDelegates: const [GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate],
       theme: ThemeData(
         useMaterial3: true,
-        scaffoldBackgroundColor: K.ice,
-        colorScheme: ColorScheme.fromSeed(seedColor: K.azure, primary: K.azure, secondary: K.gulf, surface: K.ice),
+        scaffoldBackgroundColor: K.page,
+        colorScheme: ColorScheme.fromSeed(seedColor: K.azure, primary: K.azure, secondary: K.gulf, surface: K.page),
         textTheme: base.apply(bodyColor: K.ink, displayColor: K.ink),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
-          fillColor: Colors.white.withValues(alpha: .75),
+          fillColor: K.page,
           contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white)),
-          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.white)),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: K.border)),
+          enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: K.border)),
           focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: K.sky, width: 1.5)),
         ),
         switchTheme: SwitchThemeData(
@@ -124,21 +122,18 @@ class ShellState extends State<Shell> {
     ];
     return Scaffold(
       extendBody: true,
-      backgroundColor: K.ice,
+      backgroundColor: K.page,
       body: IndexedStack(index: index, children: tabs),
       bottomNavigationBar: SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(30),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-              child: Container(
+          child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: .6),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(30),
-                  border: Border.all(color: Colors.white.withValues(alpha: .85)),
+                  border: Border.all(color: K.border),
+                  boxShadow: [BoxShadow(color: K.azure.withValues(alpha: .10), blurRadius: 20, offset: const Offset(0, 6))],
                 ),
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
                   for (var i = 0; i < items.length; i++)
@@ -162,8 +157,6 @@ class ShellState extends State<Shell> {
                     ),
                 ]),
               ),
-            ),
-          ),
         ),
       ),
     );

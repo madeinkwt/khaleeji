@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +13,9 @@ class K {
   static const sky = Color(0xFF8EC1E6);
   static const mist = Color(0xFFD6E6F3);
   static const ice = Color(0xFFF3F8FC);
+  static const page = Color(0xFFF5F9FC);
+  static const border = Color(0xFFE6EFF8);
+  static const tintBg = Color(0xFFE8F3FC);
   static const muted = Color(0xFF4F6B86);
   static const muted2 = Color(0xFF6B829A);
   static const line = Color(0xFFE3EEF8);
@@ -27,39 +28,15 @@ String money(dynamic v) => (v is num ? v : num.tryParse('$v') ?? 0).toStringAsFi
 AppState st(BuildContext c) => Provider.of<AppState>(c, listen: false);
 String t(BuildContext c, String key) => Provider.of<AppState>(c).t(key);
 
-/// Soft water-blue background used behind every screen.
+/// Plain, very light page background.
 class WaterBackground extends StatelessWidget {
   const WaterBackground({super.key, required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFF4F9FD), Color(0xFFE6F1FA)]),
-      ),
-      child: Stack(children: [
-        const Positioned(top: -80, left: -60, child: _Blob(260, Color(0xFFCFE7FB))),
-        const Positioned(top: 260, right: -90, child: _Blob(280, Color(0xFFBFE0FA))),
-        const Positioned(bottom: -60, left: 40, child: _Blob(260, Color(0xFFC6E2FA))),
-        Positioned.fill(child: child),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => ColoredBox(color: K.page, child: child);
 }
 
-class _Blob extends StatelessWidget {
-  const _Blob(this.size, this.color);
-  final double size;
-  final Color color;
-  @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)])),
-      );
-}
-
-/// Frosted "liquid glass" surface.
+/// Card surface: white (or light blue when [tint]) with a soft border and shadow.
 class Glass extends StatelessWidget {
   const Glass({super.key, required this.child, this.padding = const EdgeInsets.all(16), this.radius = 18, this.tint = false, this.onTap});
   final Widget child;
@@ -69,30 +46,18 @@ class Glass extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
-    final box = ClipRRect(
-      borderRadius: BorderRadius.circular(radius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: tint ? K.azure.withValues(alpha: .14) : Colors.white.withValues(alpha: .55),
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: Colors.white.withValues(alpha: .8)),
-          ),
-          child: child,
-        ),
-      ),
-    );
-    final shadowed = Container(
+    final box = Container(
+      padding: padding,
       decoration: BoxDecoration(
+        color: tint ? K.tintBg : Colors.white,
         borderRadius: BorderRadius.circular(radius),
-        boxShadow: [BoxShadow(color: K.azure.withValues(alpha: .10), blurRadius: 24, offset: const Offset(0, 8))],
+        border: Border.all(color: tint ? const Color(0xFFDCEBF8) : K.border),
+        boxShadow: [BoxShadow(color: K.azure.withValues(alpha: .07), blurRadius: 16, offset: const Offset(0, 4))],
       ),
-      child: box,
+      child: child,
     );
-    if (onTap == null) return shadowed;
-    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: shadowed);
+    if (onTap == null) return box;
+    return GestureDetector(onTap: onTap, behavior: HitTestBehavior.opaque, child: box);
   }
 }
 
@@ -118,8 +83,8 @@ class BlueButton extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(small ? 14 : 16),
             gradient: ghost ? null : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [K.azureLight, K.azure]),
-            color: ghost ? Colors.white.withValues(alpha: .75) : null,
-            border: ghost ? Border.all(color: Colors.white) : null,
+            color: ghost ? Colors.white : null,
+            border: ghost ? Border.all(color: K.border) : null,
             boxShadow: [BoxShadow(color: K.azure.withValues(alpha: ghost ? .10 : .35), blurRadius: 16, offset: const Offset(0, 6))],
           ),
           child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -152,7 +117,7 @@ class RoundIcon extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             gradient: soft ? null : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [K.azureLight, K.azure]),
-            color: soft ? Colors.white.withValues(alpha: .8) : null,
+            color: soft ? K.tintBg : null,
             boxShadow: [BoxShadow(color: K.azure.withValues(alpha: soft ? .1 : .35), blurRadius: 12, offset: const Offset(0, 4))],
           ),
           child: Icon(icon, size: size * .5, color: soft ? K.azure : Colors.white),
