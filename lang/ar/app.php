@@ -34,6 +34,7 @@ return [
     'login' => 'تسجيل الدخول',
     'order_now' => 'اطلب الآن',
     'offers' => 'العروض',
+    'offer' => 'عرض',
     'categories' => 'الأقسام',
     'see_all' => 'عرض الكل',
     'best_sellers' => 'الأكثر طلباً',

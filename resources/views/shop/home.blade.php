@@ -2,25 +2,25 @@
   <x-topbar/>
 
   @forelse ($banners as $banner)
-    <a href="{{ $banner->link ?: route('shop') }}" class="glass-tint banner">
+    <a href="{{ $banner->link ?: route('shop') }}" class="banner">
       <div>
         @if ($banner->tr('tag'))<span class="tag">{{ $banner->tr('tag') }}</span>@endif
         <div class="title">{!! nl2br(e($banner->tr('title'))) !!}</div>
         <span class="btn btn-sm">{{ $banner->tr('button') ?: __('app.order_now') }}</span>
       </div>
-      <div style="display:flex;align-items:flex-end;gap:2px">
+      <div class="banner-art">
         @if ($banner->image)
-          <img src="{{ asset('storage/'.$banner->image) }}" alt="" style="height:96px">
+          <img src="{{ asset('storage/'.$banner->image) }}" alt="" style="height:110px">
         @else
-          <x-product-art shape="gallon" :height="86"/><x-product-art shape="carton" :height="60"/>
+          <img src="{{ asset('images/demo/gallon.png') }}" alt="" style="height:112px"><img src="{{ asset('images/demo/bottle.png') }}" alt="" style="height:92px">
         @endif
       </div>
     </a>
     @break
   @empty
-    <a href="{{ route('shop') }}" class="glass-tint banner">
+    <a href="{{ route('shop') }}" class="banner">
       <div><div class="title">{{ __('app.tagline') }}</div><span class="btn btn-sm">{{ __('app.order_now') }}</span></div>
-      <div style="display:flex;align-items:flex-end;gap:2px"><x-product-art shape="gallon" :height="86"/><x-product-art shape="carton" :height="60"/></div>
+      <div class="banner-art"><img src="{{ asset('images/demo/gallon.png') }}" alt="" style="height:112px"><img src="{{ asset('images/demo/bottle.png') }}" alt="" style="height:92px"></div>
     </a>
   @endforelse
 

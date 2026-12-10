@@ -15,7 +15,7 @@
 
   <section class="land-hero">
     <div class="land-hero-text">
-      <span class="pill">{{ __('land.hero_tag') }}</span>
+      <span class="eyebrow">{{ __('land.hero_tag') }}</span>
       <h1>{{ __('land.hero_title') }}</h1>
       <p class="muted">{{ __('land.hero_sub') }}</p>
       <div class="land-cta">
@@ -26,10 +26,33 @@
         <span class="glass store"><x-ico name="phone" :size="18"/>{{ __('land.app_soon') }}</span>
       </div>
     </div>
-    <div class="glass-tint land-hero-art" aria-hidden="true">
-      <x-product-art shape="bottle" :height="120"/>
-      <x-product-art shape="gallon" :height="190"/>
-      <x-product-art shape="carton" :height="120"/>
+    <div class="land-hero-art" aria-hidden="true">
+      <img class="hero-side gallon" src="{{ asset('images/demo/gallon.png') }}" alt="">
+      <img class="hero-side carton" src="{{ asset('images/demo/carton.png') }}" alt="">
+      <img class="hero-bottle" src="{{ asset('images/demo/bottle.png') }}" alt="" fetchpriority="high">
+      <span class="hero-float"><x-ico name="wallet" :size="18"/>{{ __('land.hero_float') }}</span>
+    </div>
+  </section>
+
+  <section class="glass land-trust">
+    @foreach (['trust1', 'trust2', 'trust3', 'trust4'] as $key)
+      <div><x-ico name="check" :size="18"/>{{ __('land.'.$key) }}</div>
+    @endforeach
+  </section>
+
+  <section class="stack">
+    <div class="section-title"><h2>{{ __('land.formats_title') }}</h2></div>
+    <div class="land-formats">
+      @foreach ([['cartons', 'carton', route('shop', ['category' => 'cartons'])], ['gallons', 'gallon', route('shop', ['category' => 'gallons'])], ['mosques', 'bottle', route('shop', ['for' => 'mosque'])]] as [$key, $img, $url])
+        <a class="format" href="{{ $url }}">
+          <div>
+            <strong>{{ __('land.fmt_'.$key) }}</strong>
+            <span class="muted small">{{ __('land.fmt_'.$key.'_d') }}</span>
+            <span class="go">{{ __('land.shop_format') }}<x-ico name="chevron" :size="14" class="flip"/></span>
+          </div>
+          <img src="{{ asset('images/demo/'.$img.'.png') }}" alt="" loading="lazy">
+        </a>
+      @endforeach
     </div>
   </section>
 
@@ -98,12 +121,13 @@
     </section>
   @endif
 
-  <section class="glass-tint land-final">
+  <section class="land-final">
     <div>
       <h2>{{ __('land.final_title') }}</h2>
-      <p class="muted">{{ __('land.final_sub') }}</p>
+      <p>{{ __('land.final_sub') }}</p>
     </div>
     <a class="btn" href="{{ route('shop') }}">{{ __('app.order_now') }}</a>
+    <img src="{{ asset('images/demo/gallon.png') }}" alt="" loading="lazy">
   </section>
 
   <footer class="land-footer muted small">

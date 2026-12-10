@@ -34,6 +34,7 @@ return [
     'login' => 'Log in',
     'order_now' => 'Order now',
     'offers' => 'Offers',
+    'offer' => 'Offer',
     'categories' => 'Categories',
     'see_all' => 'See all',
     'best_sellers' => 'Best sellers',

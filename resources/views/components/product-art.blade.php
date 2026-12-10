@@ -1,7 +1,11 @@
-@props(['product' => null, 'shape' => null, 'height' => 72])
-@php $shape = $shape ?? ($product->shape ?? 'carton'); @endphp
-@if ($product && $product->image)
-  <img src="{{ $product->imageUrl() }}" alt="" style="height: {{ $height }}px; width: auto; object-fit: contain">
+@props(['product' => null, 'shape' => null, 'height' => 72, 'flat' => false])
+@php
+  $shape = $shape ?? ($product->shape ?? 'carton');
+  $demo = in_array($shape, ['bottle', 'gallon', 'carton'], true) ? asset('images/demo/'.$shape.'.png') : null;
+  $src = $product?->imageUrl() ?? ($flat ? null : $demo);
+@endphp
+@if ($src)
+  <img src="{{ $src }}" alt="{{ $product?->tr('name') ?? '' }}" loading="lazy" style="height: {{ $height }}px; width: auto; object-fit: contain">
 @elseif ($shape === 'gallon')
   <svg height="{{ $height }}" viewBox="0 0 64 80" aria-hidden="true"><path d="M26 4h12v8h4a12 12 0 0 1 12 12v44a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V24a12 12 0 0 1 12-12h4z" fill="#2F9BE8"/><path d="M32 40s-5 5.5-5 8.8a5 5 0 0 0 10 0c0-3.3-5-8.8-5-8.8z" fill="#FFF"/></svg>
 @elseif ($shape === 'bottle')

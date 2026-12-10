@@ -1,7 +1,10 @@
 @props(['product', 'scroll' => false])
 @php $qty = \App\Services\Cart::items()[$product->id] ?? 0; @endphp
 <div class="glass pcard" x-data="cartItem({{ $product->id }}, {{ $qty }})">
-  <div class="art"><x-product-art :product="$product" :height="76"/></div>
+  <div class="art">
+    @if ($product->old_price)<span class="badge-offer">{{ __('app.offer') }}</span>@endif
+    <x-product-art :product="$product" :height="112"/>
+  </div>
   <span class="name">{{ $product->tr('name') }}</span>
   <span class="pack">{{ $product->tr('pack') ?: ' ' }}</span>
   @if ($product->old_price)<span class="old-price">{{ money($product->old_price) }}</span>@else<span class="small">&nbsp;</span>@endif

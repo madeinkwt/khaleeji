@@ -5,7 +5,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#F5F9FC">
+<meta name="theme-color" content="#FFFFFF">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="csrf-token" content="{{ csrf_token() }}">
@@ -17,6 +17,26 @@
 <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 <script defer src="{{ asset('js/alpine.min.js') }}"></script>
+<noscript><style>.page-loader { display: none; }</style></noscript>
+<script>
+  (() => {
+    const loader = () => document.getElementById('page-loader');
+    const hide = () => loader()?.classList.add('done');
+    let timer;
+    window.addEventListener('load', hide);
+    window.addEventListener('pageshow', (e) => { if (e.persisted) { clearTimeout(timer); hide(); } });
+    // Only show on slow navigations so quick pages don't flash.
+    const showSoon = () => { clearTimeout(timer); timer = setTimeout(() => loader()?.classList.remove('done'), 250); };
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || (url.pathname === location.pathname && url.hash)) return;
+      showSoon();
+    });
+    document.addEventListener('submit', (e) => { if (!e.defaultPrevented) showSoon(); });
+  })();
+</script>
 <script>
   function cartItem(id, qty) {
     return {
@@ -42,6 +62,10 @@
 </script>
 </head>
 <body>
+<div class="page-loader" id="page-loader" role="status" aria-label="{{ __('app.brand') }}">
+  <img src="{{ asset('images/loading.gif') }}" alt="">
+  <span>{{ __('app.brand') }}</span>
+</div>
 @unless ($noTabs)
   <x-deskbar/>
 @endunless
