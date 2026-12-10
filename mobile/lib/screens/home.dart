@@ -38,7 +38,7 @@ class HomeTab extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 itemCount: featured.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => ProductCard(product: featured[i], width: 160),
+                itemBuilder: (_, i) => ProductCard(product: featured[i], width: 180),
               ),
             ),
           ],

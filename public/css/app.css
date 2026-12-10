@@ -131,24 +131,30 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .cat { padding: 14px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--ink); text-align: center; }
 .cat .ic { color: var(--azure); }
 
-/* Product cards: photo on a soft sky stage, details below */
+/* Product cards: a background-free pack shot sits on top of the card and rises above its edge */
 .hscroll { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
 .hscroll::-webkit-scrollbar { display: none; }
-.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.pcard { position: relative; padding: 8px 10px 8px; display: flex; flex-direction: column; gap: 3px; border-radius: 22px; }
-.hscroll .pcard { width: 160px; flex-shrink: 0; }
+.products { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; row-gap: 14px; }
+.pcard {
+  --rise: 54px;
+  position: relative; margin-top: var(--rise); padding: 0 12px 8px; display: flex; flex-direction: column; gap: 3px; border-radius: 22px; overflow: visible;
+}
+.hscroll .pcard { width: 180px; flex-shrink: 0; }
 .pcard .art {
-  position: relative; height: 128px; margin-bottom: 6px; border-radius: 16px; background: var(--stage);
-  display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none;
+  height: 100px; margin: calc(-1 * var(--rise)) -2px 6px;
+  display: flex; align-items: flex-end; justify-content: center; pointer-events: none;
 }
-.pcard .art img, .pcard .art svg { max-height: 112px; max-width: 88%; filter: drop-shadow(0 8px 10px rgba(15, 44, 79, .16)); }
-.pcard .badge-offer {
-  position: absolute; top: 8px; inset-inline-start: 8px; padding: 3px 9px; border-radius: 999px;
-  background: var(--navy); color: #fff; font-size: 10px; font-weight: 700;
-}
-.pcard .name { font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--navy); }
+.pcard .art img, .pcard .art svg { max-height: 100%; max-width: 100%; object-fit: contain; filter: drop-shadow(0 10px 10px rgba(15, 44, 79, .18)); }
+.pcard .was { display: flex; align-items: center; gap: 6px; }
+.pcard .badge-offer { padding: 1px 8px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 10px; font-weight: 700; }
+.pcard .name { font-size: 14px; font-weight: 800; line-height: 1.3; color: var(--navy); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pcard .pack { font-size: 11px; color: var(--muted); }
-.pcard .row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; }
+.pcard .row { display: flex; align-items: flex-end; justify-content: space-between; gap: 6px; margin-top: auto; padding-top: 6px; }
+.pcard .prices { display: flex; flex-direction: column; min-width: 0; }
+.pcard .price { font-weight: 800; font-size: 15px; color: var(--navy-2); }
+.pcard .old-price { text-decoration-color: #C0573E; text-decoration-thickness: 2px; }
+.icon-btn.navy { background: var(--navy-2); box-shadow: 0 4px 10px rgba(15, 44, 79, .25); }
+.pcard .row > .icon-btn { width: 40px; height: 40px; border-radius: 20px; }
 .pcard .pts { border-top: 1px solid var(--line); margin-top: 6px; padding-top: 6px; display: flex; justify-content: center; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
 .pcard .pts .ic { color: var(--azure); }
 .qty { display: inline-flex; align-items: center; gap: 6px; }
@@ -270,10 +276,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .topbar.brand-only { display: none; }
   .topbar h1 { font-size: 24px; }
   .products { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; }
-  .pcard { padding: 10px 14px 10px; transition: transform .2s, box-shadow .2s; }
+  .pcard { --rise: 70px; padding: 0 16px 10px; transition: transform .2s, box-shadow .2s; }
   .pcard:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(15, 44, 79, .12); }
-  .pcard .art { height: 170px; }
-  .pcard .art img, .pcard .art svg { max-height: 150px; }
+  .pcard .art { height: 140px; }
   .pcard .name { font-size: 15px; }
   .pcard .pack { font-size: 12px; }
   .hscroll { gap: 18px; }

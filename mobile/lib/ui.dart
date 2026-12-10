@@ -300,63 +300,66 @@ class ProductArt extends StatelessWidget {
   }
 }
 
-/// Height a [ProductCard] needs; grids and horizontal lists size to this.
-const productCardHeight = 262.0;
+/// Height a [ProductCard] needs, including the photo rising above the card; grids and horizontal lists size to this.
+const productCardHeight = 246.0;
 
-/// Product card: photo on a soft sky stage, then name, pack, old price, price, round cart button, points.
+/// Product card: a background-free pack shot sits on top of the card and rises above its edge,
+/// then name, pack, struck-through old price, price, round navy cart button, points.
 class ProductCard extends StatelessWidget {
   const ProductCard({super.key, required this.product, this.width});
   final Map<String, dynamic> product;
   final double? width;
+
+  static const _rise = 54.0;
+  static const _artHeight = 100.0;
+
   @override
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     final q = s.qty(product['id'] as int);
+    final onOffer = product['old_price'] != null;
     return SizedBox(
       width: width,
-      child: Glass(
+      height: productCardHeight,
+      child: Stack(clipBehavior: Clip.none, children: [
+        Positioned.fill(
+          top: _rise,
+          child: Glass(
             radius: 22,
-            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                height: 118,
-                width: double.infinity,
-                decoration: BoxDecoration(gradient: stageGradient, borderRadius: BorderRadius.circular(16)),
-                child: Stack(children: [
-                  Center(child: Padding(padding: const EdgeInsets.all(8), child: ProductArt(product: product, height: 100))),
-                  if (product['old_price'] != null)
-                    PositionedDirectional(
-                      top: 8,
-                      start: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                        decoration: BoxDecoration(color: K.navy, borderRadius: BorderRadius.circular(999)),
-                        child: Text(s.t('offer'), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
-                      ),
-                    ),
-                ]),
-              ),
-              const SizedBox(height: 8),
-              Text(product['name'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: K.navy)),
-              Text(product['pack'] ?? ' ', maxLines: 1, style: const TextStyle(fontSize: 11, color: K.muted)),
-              SizedBox(
-                height: 16,
-                child: product['old_price'] != null
-                    ? Text(money(product['old_price']), style: const TextStyle(fontSize: 11, color: K.muted2, decoration: TextDecoration.lineThrough))
-                    : null,
-              ),
-              Row(children: [
+            padding: const EdgeInsets.fromLTRB(12, _artHeight - _rise + 6, 12, 8),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(product['name'] ?? '',
+                  maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: K.navy, height: 1.3)),
+              Text(product['pack'] ?? ' ', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11.5, color: K.muted)),
+              const Spacer(),
+              Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(
-                  child: Text('${money(product['price'])} ${s.t('kwd')}',
-                      style: const TextStyle(fontWeight: FontWeight.w700, color: K.gulf, fontSize: 14)),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    if (onOffer)
+                      Row(children: [
+                        Flexible(
+                          child: Text('${money(product['old_price'])} ${s.t('kwd')}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 11, color: K.muted2, decoration: TextDecoration.lineThrough, decorationColor: K.warn, decorationThickness: 2)),
+                        ),
+                        const SizedBox(width: 5),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+                          decoration: BoxDecoration(color: K.navy, borderRadius: BorderRadius.circular(999)),
+                          child: Text(s.t('offer'), style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w700)),
+                        ),
+                      ]),
+                    Text('${money(product['price'])} ${s.t('kwd')}', style: const TextStyle(fontWeight: FontWeight.w800, color: K.navy2, fontSize: 15)),
+                  ]),
                 ),
                 if (q == 0)
-                  RoundIcon(Icons.shopping_cart_rounded, onTap: () => s.setQty(product, 1))
+                  _NavyCart(onTap: () => s.setQty(product, 1))
                 else
                   Row(children: [
-                    RoundIcon(Icons.remove_rounded, size: 30, soft: true, onTap: () => s.setQty(product, q - 1)),
-                    SizedBox(width: 24, child: Text('$q', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700))),
-                    RoundIcon(Icons.add_rounded, size: 30, onTap: () => s.setQty(product, q + 1)),
+                    RoundIcon(Icons.remove_rounded, size: 28, soft: true, onTap: () => s.setQty(product, q - 1)),
+                    SizedBox(width: 22, child: Text('$q', textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.w700))),
+                    _NavyCart(icon: Icons.add_rounded, size: 28, onTap: () => s.setQty(product, q + 1)),
                   ]),
               ]),
               const Divider(color: K.line, height: 14),
@@ -367,8 +370,38 @@ class ProductCard extends StatelessWidget {
               ]),
             ]),
           ),
+        ),
+        Positioned(
+          top: 0,
+          left: 10,
+          right: 10,
+          height: _artHeight,
+          child: Center(child: ProductArt(product: product, height: _artHeight)),
+        ),
+      ]),
     );
   }
+}
+
+class _NavyCart extends StatelessWidget {
+  const _NavyCart({required this.onTap, this.icon = Icons.add_shopping_cart_rounded, this.size = 40});
+  final VoidCallback onTap;
+  final IconData icon;
+  final double size;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: K.navy2,
+            boxShadow: [BoxShadow(color: K.navy.withValues(alpha: .25), blurRadius: 10, offset: const Offset(0, 4))],
+          ),
+          child: Icon(icon, size: size * .5, color: Colors.white),
+        ),
+      );
 }
 
 class EmptyState extends StatelessWidget {
