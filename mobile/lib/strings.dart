@@ -21,6 +21,8 @@ const Map<String, Map<String, String>> _t = {
   'continue': {'ar': 'متابعة', 'en': 'Continue'},
   'logout': {'ar': 'تسجيل الخروج', 'en': 'Log out'},
   'order_now': {'ar': 'اطلب الآن', 'en': 'Order now'},
+  'offer': {'ar': 'عرض', 'en': 'Offer'},
+  'hero_tag': {'ar': 'توصيل مياه في جميع مناطق الكويت', 'en': 'Water delivery across Kuwait'},
   'categories': {'ar': 'الأقسام', 'en': 'Categories'},
   'see_all': {'ar': 'عرض الكل', 'en': 'See all'},
   'best_sellers': {'ar': 'الأكثر طلباً', 'en': 'Best sellers'},

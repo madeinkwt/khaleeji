@@ -6,9 +6,9 @@ import '../ui.dart';
 import 'mosques.dart';
 
 Widget categoryIcon(String? name, {double size = 38}) => switch (name) {
-      'gallon' => ProductArt(shape: 'gallon', height: size),
-      'bottle' => ProductArt(shape: 'bottle', height: size),
-      'carton' => ProductArt(shape: 'carton', height: size * .8),
+      'gallon' => ProductArt(shape: 'gallon', height: size, flat: true),
+      'bottle' => ProductArt(shape: 'bottle', height: size, flat: true),
+      'carton' => ProductArt(shape: 'carton', height: size * .8, flat: true),
       'tag' => Icon(Icons.local_offer_rounded, size: size, color: K.azure),
       _ => Icon(Icons.water_drop_rounded, size: size, color: K.azure),
     };
@@ -29,35 +29,16 @@ class HomeTab extends StatelessWidget {
         final cats = (data['categories'] as List).cast<Map<String, dynamic>>();
         final banner = banners.isNotEmpty ? banners.first : null;
         return Screen(onRefresh: reload, children: [
-          Glass(
-            tint: true,
-            radius: 22,
-            onTap: onShop,
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  if (banner?['tag'] != null) Text(banner!['tag'], style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: K.gulf)),
-                  const SizedBox(height: 6),
-                  Text(banner?['title'] ?? s.t('tagline'), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, height: 1.35)),
-                  const SizedBox(height: 10),
-                  BlueButton(label: banner?['button'] ?? s.t('order_now'), small: true, onPressed: onShop),
-                ]),
-              ),
-              const ProductArt(shape: 'gallon', height: 86),
-              const SizedBox(width: 2),
-              const ProductArt(shape: 'carton', height: 60),
-            ]),
-          ),
+          _HomeHero(banner: banner, onShop: onShop),
           if (featured.isNotEmpty) ...[
             SectionTitle(s.t('best_sellers'), action: s.t('see_all'), onAction: onShop),
             SizedBox(
-              height: 236,
+              height: productCardHeight,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: featured.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => ProductCard(product: featured[i], width: 156),
+                itemBuilder: (_, i) => ProductCard(product: featured[i], width: 160),
               ),
             ),
           ],
@@ -87,6 +68,90 @@ class HomeTab extends StatelessWidget {
       },
     );
   }
+}
+
+/// Navy promo hero with the bottle and gallon pack shots, like a premium water brand's home banner.
+class _HomeHero extends StatelessWidget {
+  const _HomeHero({required this.banner, required this.onShop});
+  final Map<String, dynamic>? banner;
+  final VoidCallback onShop;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = Provider.of<AppState>(context);
+    final image = banner?['image_url'] as String?;
+    return GestureDetector(
+      onTap: onShop,
+      child: Container(
+        height: 196,
+        decoration: BoxDecoration(
+          gradient: navyGradient,
+          borderRadius: BorderRadius.circular(26),
+          boxShadow: [BoxShadow(color: K.navy.withValues(alpha: .22), blurRadius: 30, offset: const Offset(0, 14))],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Stack(children: [
+          PositionedDirectional(
+            end: -6,
+            bottom: 8,
+            child: image != null && image.isNotEmpty
+                ? Image.network(image, height: 140, fit: BoxFit.contain)
+                : Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                    Image.asset('assets/demo/bottle.png', height: 118),
+                    Image.asset('assets/demo/gallon.png', height: 150),
+                  ]),
+          ),
+          Padding(
+            padding: const EdgeInsetsDirectional.fromSTEB(20, 18, 150, 18),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+              Text(banner?['tag'] ?? s.t('hero_tag'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFFCFE6F8))),
+              const SizedBox(height: 6),
+              Text(banner?['title'] ?? s.t('tagline'),
+                  maxLines: 3, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, height: 1.3, color: Colors.white)),
+              const SizedBox(height: 12),
+              Row(children: [
+                _HeroButton(label: banner?['button'] ?? s.t('order_now'), onTap: onShop),
+                const SizedBox(width: 8),
+                _HeroButton(
+                  icon: Icons.mosque_rounded,
+                  ghost: true,
+                  onTap: () {
+                    s.setDestination('mosque');
+                    onShop();
+                  },
+                ),
+              ]),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
+}
+
+class _HeroButton extends StatelessWidget {
+  const _HeroButton({this.label, this.icon, this.ghost = false, required this.onTap});
+  final String? label;
+  final IconData? icon;
+  final bool ghost;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 36,
+          padding: EdgeInsets.symmetric(horizontal: label != null ? 16 : 10),
+          decoration: BoxDecoration(
+            color: ghost ? Colors.white.withValues(alpha: .14) : Colors.white,
+            borderRadius: BorderRadius.circular(999),
+            border: ghost ? Border.all(color: Colors.white.withValues(alpha: .35)) : null,
+          ),
+          alignment: Alignment.center,
+          child: label != null
+              ? Text(label!, style: const TextStyle(color: K.navy, fontWeight: FontWeight.w800, fontSize: 12))
+              : Icon(icon, color: Colors.white, size: 18),
+        ),
+      );
 }
 
 class _Cat extends StatelessWidget {
@@ -182,14 +247,14 @@ class _ShopTabState extends State<ShopTab> {
       if (error != null)
         EmptyState(icon: Icons.wifi_off_rounded, text: error!, action: s.t('retry'), onAction: load)
       else if (products == null)
-        const Padding(padding: EdgeInsets.all(40), child: Center(child: CircularProgressIndicator(color: K.azure)))
+        const Padding(padding: EdgeInsets.all(40), child: Center(child: LoadingMark()))
       else
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           padding: EdgeInsets.zero,
           itemCount: products!.length,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 14, crossAxisSpacing: 12, mainAxisExtent: 232),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, mainAxisSpacing: 12, crossAxisSpacing: 12, mainAxisExtent: productCardHeight),
           itemBuilder: (_, i) => ProductCard(product: products![i]),
         ),
     ]);

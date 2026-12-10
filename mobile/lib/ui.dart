@@ -4,8 +4,10 @@ import 'package:provider/provider.dart';
 
 import 'state.dart';
 
-/// Brand colours. Light, water-blue; no green anywhere.
+/// Brand colours. Deep gulf navy, bright azure, soft sky; no green anywhere.
 class K {
+  static const navy = Color(0xFF0F2C4F);
+  static const navy2 = Color(0xFF173D69);
   static const ink = Color(0xFF1F3B5C);
   static const gulf = Color(0xFF3A6EA5);
   static const azure = Color(0xFF2F9BE8);
@@ -28,12 +30,44 @@ String money(dynamic v) => (v is num ? v : num.tryParse('$v') ?? 0).toStringAsFi
 AppState st(BuildContext c) => Provider.of<AppState>(c, listen: false);
 String t(BuildContext c, String key) => Provider.of<AppState>(c).t(key);
 
-/// Plain, very light page background.
+/// Light page with soft sky washes in the corners.
 class WaterBackground extends StatelessWidget {
   const WaterBackground({super.key, required this.child});
   final Widget child;
   @override
-  Widget build(BuildContext context) => ColoredBox(color: K.page, child: child);
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: const BoxDecoration(color: K.page),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(center: Alignment(1, -1), radius: 1.1, colors: [Color(0x295DB5F2), Color(0x005DB5F2)]),
+          ),
+          child: child,
+        ),
+      );
+}
+
+/// Soft sky "stage" that product photos sit on.
+const stageGradient = RadialGradient(
+  center: Alignment(0, 1),
+  radius: 1.2,
+  colors: [Color(0xFFCFE6F8), Color(0xFFE7F2FC), Color(0xFFF4F9FE)],
+  stops: [0, .55, 1],
+);
+
+/// Navy promo surface used for the home hero and banners.
+const navyGradient = RadialGradient(
+  center: Alignment(.8, -.6),
+  radius: 1.3,
+  colors: [Color(0xFF2F7FC4), K.navy2, K.navy],
+  stops: [0, .45, 1],
+);
+
+/// Branded water-drop loading animation.
+class LoadingMark extends StatelessWidget {
+  const LoadingMark({super.key, this.size = 72});
+  final double size;
+  @override
+  Widget build(BuildContext context) => Image.asset('assets/loading.gif', width: size, height: size, gaplessPlayback: true);
 }
 
 /// Card surface: white (or light blue when [tint]) with a soft border and shadow.
@@ -79,9 +113,9 @@ class BlueButton extends StatelessWidget {
         onTap: enabled ? onPressed : null,
         child: Container(
           height: small ? 36 : 50,
-          padding: EdgeInsets.symmetric(horizontal: small ? 14 : 20),
+          padding: EdgeInsets.symmetric(horizontal: small ? 16 : 22),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(small ? 14 : 16),
+            borderRadius: BorderRadius.circular(999),
             gradient: ghost ? null : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [K.azureLight, K.azure]),
             color: ghost ? Colors.white : null,
             border: ghost ? Border.all(color: K.border) : null,
@@ -150,7 +184,7 @@ class SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 2),
         child: Row(children: [
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: K.gulf))),
+          Expanded(child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: K.navy))),
           if (action != null)
             GestureDetector(onTap: onAction, child: Text(action!, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: K.azure))),
         ]),
@@ -183,7 +217,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                 : Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     const Logo(size: 28),
                     const SizedBox(width: 6),
-                    Text(s.t('brand'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: K.gulf)),
+                    Text(s.t('brand'), style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: K.navy)),
                   ]),
           ),
           if (showCart)
@@ -235,12 +269,15 @@ class Logo extends StatelessWidget {
       );
 }
 
-/// Solid azure product silhouettes, used until a product photo is uploaded.
+/// Product photo; falls back to the demo pack shot for its shape, or a flat azure silhouette when [flat].
 class ProductArt extends StatelessWidget {
-  const ProductArt({super.key, this.product, this.shape, this.height = 72});
+  const ProductArt({super.key, this.product, this.shape, this.height = 72, this.flat = false});
   final Map<String, dynamic>? product;
   final String? shape;
   final double height;
+  final bool flat;
+
+  static const demoShapes = {'bottle', 'gallon', 'carton'};
 
   static const _gallon =
       '<svg viewBox="0 0 64 80"><path d="M26 4h12v8h4a12 12 0 0 1 12 12v44a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8V24a12 12 0 0 1 12-12h4z" fill="#2F9BE8"/><path d="M32 40s-5 5.5-5 8.8a5 5 0 0 0 10 0c0-3.3-5-8.8-5-8.8z" fill="#FFF"/></svg>';
@@ -256,11 +293,17 @@ class ProductArt extends StatelessWidget {
       return Image.network(img, height: height, fit: BoxFit.contain);
     }
     final s = shape ?? product?['shape'] ?? 'carton';
+    if (!flat && demoShapes.contains(s)) {
+      return Image.asset('assets/demo/$s.png', height: height, fit: BoxFit.contain);
+    }
     return SvgPicture.string(s == 'gallon' ? _gallon : s == 'bottle' ? _bottle : _carton, height: height);
   }
 }
 
-/// Abraaj-style product card: art rising above the card, name, pack, old price, price, round cart button, points.
+/// Height a [ProductCard] needs; grids and horizontal lists size to this.
+const productCardHeight = 262.0;
+
+/// Product card: photo on a soft sky stage, then name, pack, old price, price, round cart button, points.
 class ProductCard extends StatelessWidget {
   const ProductCard({super.key, required this.product, this.width});
   final Map<String, dynamic> product;
@@ -271,13 +314,30 @@ class ProductCard extends StatelessWidget {
     final q = s.qty(product['id'] as int);
     return SizedBox(
       width: width,
-      child: Stack(clipBehavior: Clip.none, children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 36),
-          child: Glass(
-            padding: const EdgeInsets.fromLTRB(12, 46, 12, 8),
+      child: Glass(
+            radius: 22,
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(product['name'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: K.ink)),
+              Container(
+                height: 118,
+                width: double.infinity,
+                decoration: BoxDecoration(gradient: stageGradient, borderRadius: BorderRadius.circular(16)),
+                child: Stack(children: [
+                  Center(child: Padding(padding: const EdgeInsets.all(8), child: ProductArt(product: product, height: 100))),
+                  if (product['old_price'] != null)
+                    PositionedDirectional(
+                      top: 8,
+                      start: 8,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(color: K.navy, borderRadius: BorderRadius.circular(999)),
+                        child: Text(s.t('offer'), style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w700)),
+                      ),
+                    ),
+                ]),
+              ),
+              const SizedBox(height: 8),
+              Text(product['name'] ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: K.navy)),
               Text(product['pack'] ?? ' ', maxLines: 1, style: const TextStyle(fontSize: 11, color: K.muted)),
               SizedBox(
                 height: 16,
@@ -307,9 +367,6 @@ class ProductCard extends StatelessWidget {
               ]),
             ]),
           ),
-        ),
-        Positioned(left: 0, right: 0, top: 0, child: Center(child: ProductArt(product: product, height: 76))),
-      ]),
     );
   }
 }
@@ -423,7 +480,7 @@ class _LoaderState<T> extends State<Loader<T>> {
               ),
             );
           }
-          if (!snap.hasData) return const Center(child: CircularProgressIndicator(color: K.azure));
+          if (!snap.hasData) return const Center(child: LoadingMark());
           return widget.builder(c, snap.data as T, reload);
         },
       );

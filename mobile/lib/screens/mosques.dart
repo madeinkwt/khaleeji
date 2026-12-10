@@ -74,7 +74,7 @@ class _MosquePickerState extends State<MosquePicker> {
         decoration: InputDecoration(hintText: s.t('search_mosque'), prefixIcon: const Icon(Icons.search_rounded, color: K.azure)),
       ),
       if (mosques == null)
-        const Center(child: CircularProgressIndicator(color: K.azure))
+        const Center(child: LoadingMark(size: 56))
       else if (mosques!.isEmpty)
         EmptyState(icon: Icons.mosque_rounded, text: s.t('no_mosques'))
       else

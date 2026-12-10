@@ -38,8 +38,8 @@ class KhaleejiApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         scaffoldBackgroundColor: K.page,
-        colorScheme: ColorScheme.fromSeed(seedColor: K.azure, primary: K.azure, secondary: K.gulf, surface: K.page),
-        textTheme: base.apply(bodyColor: K.ink, displayColor: K.ink),
+        colorScheme: ColorScheme.fromSeed(seedColor: K.azure, primary: K.azure, secondary: K.navy, surface: K.page),
+        textTheme: base.apply(bodyColor: K.ink, displayColor: K.navy),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: K.page,

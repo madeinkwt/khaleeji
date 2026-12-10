@@ -41,9 +41,17 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     return Screen(showCart: false, children: [
-      const SizedBox(height: 30),
-      const Center(child: Logo(size: 72)),
-      Center(child: Text(s.t('login_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: K.gulf))),
+      const SizedBox(height: 10),
+      Container(
+        height: 220,
+        decoration: BoxDecoration(gradient: stageGradient, borderRadius: BorderRadius.circular(28)),
+        child: Stack(alignment: Alignment.bottomCenter, children: [
+          PositionedDirectional(start: 24, bottom: 18, child: Image.asset('assets/demo/gallon.png', height: 110)),
+          Positioned(bottom: 14, child: Image.asset('assets/demo/bottle.png', height: 190)),
+          const PositionedDirectional(top: 14, end: 16, child: Logo(size: 34)),
+        ]),
+      ),
+      Center(child: Text(s.t('login_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: K.navy))),
       Center(child: Text(s.t('login_sub'), style: const TextStyle(color: K.muted))),
       Glass(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -106,7 +114,8 @@ class _VerifyScreenState extends State<VerifyScreen> {
     final s = Provider.of<AppState>(context);
     return Screen(showCart: false, children: [
       const SizedBox(height: 30),
-      Center(child: Text(s.t('verify_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: K.gulf))),
+      const Center(child: LoadingMark(size: 84)),
+      Center(child: Text(s.t('verify_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: K.navy))),
       Center(child: Text('${s.t('verify_sub')} +965 ${widget.phone.substring(3)}', style: const TextStyle(color: K.muted))),
       Glass(
         child: Column(children: [
