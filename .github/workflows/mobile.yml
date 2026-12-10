@@ -6,6 +6,9 @@ on:
     paths: ['mobile/**', '.github/workflows/mobile.yml']
   workflow_dispatch:
 
+env:
+  API_BASE: ${{ vars.API_BASE || 'https://water.nrunited.com' }}
+
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -25,7 +28,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter build apk --release
+      - run: flutter build apk --release --dart-define=API_BASE=$API_BASE
       - uses: actions/upload-artifact@v4
         with:
           name: khaleeji-android-apk
@@ -44,5 +47,5 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get
-      # Compile check only. Signing and TestFlight need the Apple developer account.
-      - run: flutter build ios --release --no-codesign
+      # Compile check only; the TestFlight workflow signs and uploads.
+      - run: flutter build ios --release --no-codesign --dart-define=API_BASE=$API_BASE

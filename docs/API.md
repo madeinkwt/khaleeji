@@ -1,6 +1,6 @@
 # Khaleeji mobile API (v1)
 
-Base URL: `https://water.nrunited.com/api/v1`
+Base URL: `{APP_URL}/api/v1` (currently `https://water.nrunited.com/api/v1`)
 
 - Send `Accept-Language: ar` or `en` (default Arabic). All text in responses follows it.
 - After login send `Authorization: Bearer <token>`.
@@ -9,12 +9,12 @@ Base URL: `https://water.nrunited.com/api/v1`
 ## Login (OTP)
 | Method | Path | Body | Returns |
 |---|---|---|---|
-| POST | /auth/send-code | `phone` (8-digit Kuwaiti mobile) | `phone`, `demo` |
+| POST | /auth/send-code | `phone` (8-digit Kuwaiti mobile), `channel` (`whatsapp` or `sms`, optional) | `phone`, `channel`, `demo`; 503 if the message could not be sent |
 | POST | /auth/verify | `phone`, `code`, `device_name` | `token`, `user` |
 | POST | /auth/logout | | revokes this token |
 | GET / PATCH | /me | `name`, `email`, `locale` | user (wallet balance, points) |
 
-While no SMS provider is connected (`demo: true`) the code is always 1234.
+`GET /config` lists the offered channels in `otp_channels` (first is the default). While `demo: true` the code is always 1234.
 
 ## Catalogue (no login needed)
 GET /config, /home (banners, categories, featured), /products?category=slug&mosque=1, /products/{id}, /areas, /mosques?area_id=&q=, /faq, /packages, /coupon-books
