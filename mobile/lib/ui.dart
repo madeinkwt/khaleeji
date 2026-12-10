@@ -23,6 +23,7 @@ class K {
   static const line = Color(0xFFE3EEF8);
   static const tabOff = Color(0xFFB7D3EA);
   static const warn = Color(0xFFC0573E);
+  static const whatsapp = Color(0xFF1FAF5A);
 }
 
 String money(dynamic v) => (v is num ? v : num.tryParse('$v') ?? 0).toStringAsFixed(3);
@@ -97,8 +98,9 @@ class Glass extends StatelessWidget {
 
 /// Glossy azure button.
 class BlueButton extends StatelessWidget {
-  const BlueButton({super.key, required this.label, this.onPressed, this.icon, this.small = false, this.ghost = false, this.busy = false});
+  const BlueButton({super.key, required this.label, this.onPressed, this.icon, this.small = false, this.ghost = false, this.busy = false, this.color});
   final String label;
+  final Color? color;
   final VoidCallback? onPressed;
   final IconData? icon;
   final bool small;
@@ -116,10 +118,10 @@ class BlueButton extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: small ? 16 : 22),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(999),
-            gradient: ghost ? null : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [K.azureLight, K.azure]),
-            color: ghost ? Colors.white : null,
+            gradient: ghost || color != null ? null : const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [K.azureLight, K.azure]),
+            color: ghost ? Colors.white : color,
             border: ghost ? Border.all(color: K.border) : null,
-            boxShadow: [BoxShadow(color: K.azure.withValues(alpha: ghost ? .10 : .35), blurRadius: 16, offset: const Offset(0, 6))],
+            boxShadow: [BoxShadow(color: (color ?? K.azure).withValues(alpha: ghost ? .10 : .35), blurRadius: 16, offset: const Offset(0, 6))],
           ),
           child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
             if (busy)

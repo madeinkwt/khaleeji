@@ -20,20 +20,21 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final phone = TextEditingController();
-  bool busy = false;
+  String? busy;
 
-  Future<void> send() async {
+  Future<void> send(String channel) async {
     final s = st(context);
-    setState(() => busy = true);
+    setState(() => busy = channel);
     try {
-      final r = await s.api.post('/auth/send-code', {'phone': phone.text});
+      final r = await s.api.post('/auth/send-code', {'phone': phone.text, 'channel': channel});
       if (!mounted) return;
-      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => VerifyScreen(phone: r['phone'], demo: r['demo'] == true)));
+      final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
+          builder: (_) => VerifyScreen(phone: r['phone'], channel: r['channel'] ?? channel, demo: r['demo'] == true)));
       if (ok == true && mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) toast(context, '$e', error: true);
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted) setState(() => busy = null);
     }
   }
 
@@ -71,8 +72,26 @@ class _LoginScreenState extends State<LoginScreen> {
               Expanded(child: TextField(controller: phone, keyboardType: TextInputType.phone, maxLength: 8, decoration: const InputDecoration(counterText: ''))),
             ]),
           ),
-          const SizedBox(height: 16),
-          SizedBox(width: double.infinity, child: BlueButton(label: s.t('send_code'), busy: busy, onPressed: send)),
+          for (final (i, channel) in s.otpChannels.indexed) ...[
+            SizedBox(height: i == 0 ? 16 : 10),
+            SizedBox(
+              width: double.infinity,
+              child: channel == 'whatsapp'
+                  ? BlueButton(
+                      label: s.t('send_whatsapp'),
+                      icon: Icons.chat_rounded,
+                      color: K.whatsapp,
+                      busy: busy == channel,
+                      onPressed: busy == null ? () => send(channel) : null,
+                    )
+                  : BlueButton(
+                      label: s.t(s.otpChannels.length > 1 ? 'send_sms' : 'send_code'),
+                      ghost: i > 0,
+                      busy: busy == channel,
+                      onPressed: busy == null ? () => send(channel) : null,
+                    ),
+            ),
+          ],
         ]),
       ),
     ]);
@@ -80,8 +99,9 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class VerifyScreen extends StatefulWidget {
-  const VerifyScreen({super.key, required this.phone, this.demo = false});
+  const VerifyScreen({super.key, required this.phone, this.channel = 'sms', this.demo = false});
   final String phone;
+  final String channel;
   final bool demo;
   @override
   State<VerifyScreen> createState() => _VerifyScreenState();
@@ -116,7 +136,7 @@ class _VerifyScreenState extends State<VerifyScreen> {
       const SizedBox(height: 30),
       const Center(child: LoadingMark(size: 84)),
       Center(child: Text(s.t('verify_title'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: K.navy))),
-      Center(child: Text('${s.t('verify_sub')} +965 ${widget.phone.substring(3)}', style: const TextStyle(color: K.muted))),
+      Center(child: Text('${s.t(widget.channel == 'whatsapp' ? 'verify_sub_whatsapp' : 'verify_sub')} +965 ${widget.phone.substring(3)}', style: const TextStyle(color: K.muted))),
       Glass(
         child: Column(children: [
           TextField(

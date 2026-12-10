@@ -11,6 +11,7 @@ use App\Models\Faq;
 use App\Models\Mosque;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Services\Otp;
 use Illuminate\Http\Request;
 
 class CatalogController extends Controller
@@ -36,6 +37,7 @@ class CatalogController extends Controller
             'whatsapp' => Setting::get('whatsapp'),
             'payment_methods' => ['wallet', 'knet', 'card', 'apple_pay'],
             'otp_demo' => (bool) config('khaleeji.otp_demo'),
+            'otp_channels' => Otp::channels(),
             'payment_done_path' => '/pay/app/',
         ]);
     }

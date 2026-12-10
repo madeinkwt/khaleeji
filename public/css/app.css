@@ -92,6 +92,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn:disabled { opacity: .5; cursor: not-allowed; }
 .btn-block { width: 100%; }
 .btn-sm { min-height: 34px; padding: 0 16px; font-size: 12px; }
+.btn-wa { background: #1FAF5A; box-shadow: 0 8px 20px rgba(31, 175, 90, .28); }
+.btn .ic { flex-shrink: 0; }
 .btn-ghost { color: var(--gulf); background: var(--glass-strong); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); }
 .btn-danger { color: var(--warn); background: var(--glass-strong); box-shadow: var(--glass-shadow); border: 1px solid var(--glass-border); }
 .icon-btn {

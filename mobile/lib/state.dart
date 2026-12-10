@@ -29,6 +29,12 @@ class AppState extends ChangeNotifier {
   int get cartCount => cart.values.fold(0, (a, b) => a + b);
   String t(String key) => tr(key, lang);
 
+  /// Login code channels the server offers ('whatsapp', 'sms'), first is the default.
+  List<String> get otpChannels {
+    final c = config['otp_channels'];
+    return c is List && c.isNotEmpty ? c.map((e) => '$e').toList() : const ['sms'];
+  }
+
   Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
     lang = _prefs!.getString('lang') ?? 'ar';

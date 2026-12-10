@@ -22,9 +22,12 @@ class AuthController extends Controller
             return response()->json(['message' => __('app.too_many')], 429);
         }
         RateLimiter::hit($key, 60);
-        Otp::send($phone);
+        $channel = Otp::channel($request->input('channel'));
+        if (! Otp::send($phone, $channel)) {
+            return response()->json(['message' => __('app.otp_send_failed')], 503);
+        }
 
-        return response()->json(['phone' => $phone, 'demo' => (bool) config('khaleeji.otp_demo')]);
+        return response()->json(['phone' => $phone, 'channel' => $channel, 'demo' => (bool) config('khaleeji.otp_demo')]);
     }
 
     public function verify(Request $request)

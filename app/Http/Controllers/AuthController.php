@@ -12,7 +12,7 @@ class AuthController extends Controller
 {
     public function showLogin()
     {
-        return view('auth.login');
+        return view('auth.login', ['channels' => Otp::channels()]);
     }
 
     public function sendCode(Request $request)
@@ -26,8 +26,11 @@ class AuthController extends Controller
             return back()->withInput()->withErrors(['phone' => __('app.too_many')]);
         }
         RateLimiter::hit($key, 60);
-        Otp::send($phone);
-        session(['otp_phone' => $phone]);
+        $channel = Otp::channel($request->input('channel'));
+        if (! Otp::send($phone, $channel)) {
+            return back()->withInput()->withErrors(['phone' => __('app.otp_send_failed')]);
+        }
+        session(['otp_phone' => $phone, 'otp_channel' => $channel]);
 
         return redirect()->route('verify');
     }
@@ -37,7 +40,7 @@ class AuthController extends Controller
         $phone = session('otp_phone');
         abort_unless($phone, 302, '', ['Location' => route('login')]);
 
-        return view('auth.verify', ['phone' => '+965 '.substr($phone, 3)]);
+        return view('auth.verify', ['phone' => '+965 '.substr($phone, 3), 'channel' => session('otp_channel', 'sms')]);
     }
 
     public function verify(Request $request)
@@ -56,7 +59,7 @@ class AuthController extends Controller
         $user->forceFill(['phone_verified_at' => now()])->save();
         Auth::login($user, true);
         $request->session()->regenerate();
-        session()->forget('otp_phone');
+        session()->forget(['otp_phone', 'otp_channel']);
 
         return $user->name ? redirect()->intended(route('home')) : redirect()->route('welcome');
     }

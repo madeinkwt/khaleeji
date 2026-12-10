@@ -35,4 +35,14 @@ return [
         ],
     ],
 
+    // WhatsApp Business Cloud API (Meta) for login codes.
+    'whatsapp' => [
+        'token' => env('WHATSAPP_TOKEN'),
+        'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),
+        'otp_template' => env('WHATSAPP_OTP_TEMPLATE', 'khaleeji_login'),
+        'lang_ar' => env('WHATSAPP_OTP_LANG_AR', 'ar'),
+        'lang_en' => env('WHATSAPP_OTP_LANG_EN', 'en'),
+        'graph_version' => env('WHATSAPP_GRAPH_VERSION', 'v23.0'),
+    ],
+
 ];

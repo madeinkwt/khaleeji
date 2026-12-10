@@ -23,7 +23,25 @@ class Otp
         return preg_match('/^[4569]\d{7}$/', $digits) ? '965'.$digits : null;
     }
 
-    public static function send(string $phone): void
+    /** Login code channels offered to customers, in display order. */
+    public static function channels(): array
+    {
+        $channels = array_values(array_intersect(
+            array_map('trim', explode(',', (string) config('khaleeji.otp_channels'))),
+            ['whatsapp', 'sms'],
+        ));
+
+        return $channels ?: ['sms'];
+    }
+
+    /** The requested channel if it is offered, otherwise the first offered one. */
+    public static function channel(?string $requested): string
+    {
+        return in_array($requested, static::channels(), true) ? $requested : static::channels()[0];
+    }
+
+    /** Create a fresh code and deliver it; false when the provider rejected the message. */
+    public static function send(string $phone, string $channel = 'sms'): bool
     {
         $code = config('khaleeji.otp_demo') ? '1234' : (string) random_int(1000, 9999);
         OtpCode::where('phone', $phone)->whereNull('used_at')->delete();
@@ -33,7 +51,13 @@ class Otp
             'expires_at' => now()->addMinutes(5),
         ]);
 
+        if ($channel === 'whatsapp') {
+            return app(WhatsAppOtp::class)->send($phone, $code, app()->getLocale());
+        }
+
         app(SmsSender::class)->send($phone, __('app.otp_sms', ['code' => $code]));
+
+        return true;
     }
 
     public static function verify(string $phone, string $code): bool
