@@ -50,7 +50,7 @@ jobs:
           echo "ASC_KEY_PATH=$RUNNER_TEMP/asc/AuthKey_$ASC_KEY_ID.p8" >> "$GITHUB_ENV"
 
       - name: Prepare Flutter build settings
-        run: flutter build ios --release --config-only --build-number=${{ github.run_number }} --dart-define=API_BASE=$API_BASE
+        run: flutter build ios --release --config-only --no-codesign --build-number=${{ github.run_number }} --dart-define=API_BASE=$API_BASE
 
       - name: Archive
         run: |
