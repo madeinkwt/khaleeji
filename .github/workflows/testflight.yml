@@ -20,7 +20,7 @@ jobs:
         working-directory: mobile
     env:
       API_BASE: ${{ vars.API_BASE || 'https://water.nrunited.com' }}
-      BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.nrunited.khaleeji' }}
+      BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.khaleeji.water' }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER_ID }}
