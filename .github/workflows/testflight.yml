@@ -22,16 +22,16 @@ jobs:
       API_BASE: ${{ vars.API_BASE || 'https://water.nrunited.com' }}
       BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID || 'com.nrunited.khaleeji' }}
       TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-      ASC_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-      ASC_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
-      ASC_KEY_P8: ${{ secrets.APP_STORE_CONNECT_KEY_P8 }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID || secrets.APP_STORE_CONNECT_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID || secrets.APP_STORE_CONNECT_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 || secrets.APP_STORE_CONNECT_KEY_P8 }}
     steps:
       - name: Check Apple secrets
         working-directory: .
         run: |
           missing=0
           for name in TEAM_ID ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
-            if [ -z "${!name}" ]; then echo "::error::Missing $name. See mobile/README.md, section TestFlight."; missing=1; fi
+            if [ -z "${!name}" ]; then echo "::error::Missing secret for $name (APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID or ASC_KEY_P8). See mobile/README.md, section TestFlight."; missing=1; fi
           done
           exit $missing
 

@@ -21,7 +21,7 @@ One-time setup:
 2. In [App Store Connect](https://appstoreconnect.apple.com) > Apps, create the app with its bundle id (default `com.nrunited.khaleeji`; the bundle id can't be changed after the first upload).
 3. In App Store Connect > Users and Access > Integrations > App Store Connect API, create a Team key with the **Admin** role (cloud signing needs it) and download the `.p8` file.
 4. In GitHub > Settings > Secrets and variables > Actions add:
-   - secrets `APPLE_TEAM_ID` (Membership details page), `APP_STORE_CONNECT_KEY_ID`, `APP_STORE_CONNECT_ISSUER_ID`, and `APP_STORE_CONNECT_KEY_P8` (the full text of the `.p8` file);
+   - secrets `APPLE_TEAM_ID` (Membership details page), `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8` (the full text of the `.p8` file). The longer `APP_STORE_CONNECT_*` names also work;
    - optional variables `API_BASE` (server address, e.g. the final domain) and `IOS_BUNDLE_ID` (if not `com.nrunited.khaleeji`).
 
 Then run Actions > TestFlight > Run workflow, or push a tag like `ios-v1.0.0`. The build number is the workflow run number; the version is `version:` in `pubspec.yaml`. After Apple processes the build, add testers in App Store Connect > TestFlight. Internal testers (up to 100 team members) can install right away; external testers need a short Beta App Review, and the reviewer can log in with the demo code while `OTP_DEMO=true`.
