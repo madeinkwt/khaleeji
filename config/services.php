@@ -35,7 +35,16 @@ return [
         ],
     ],
 
-    // WhatsApp Business Cloud API (Meta) for login codes.
+    // Kapso WhatsApp proxy. The sandbox sends plain text only, with header X-API-Key.
+    // POST {base_url}/{version}/{phone_number_id}/messages
+    'kapso' => [
+        'key' => env('KAPSO_API_KEY'),
+        'phone_number_id' => env('KAPSO_PHONE_NUMBER_ID'),
+        'base_url' => env('KAPSO_BASE_URL', 'https://api.kapso.ai/meta/whatsapp'),
+        'version' => 'v24.0',
+    ],
+
+    // WhatsApp Business Cloud API (Meta) for login codes. Used when OTP_PROVIDER=meta.
     'whatsapp' => [
         'token' => env('WHATSAPP_TOKEN'),
         'phone_number_id' => env('WHATSAPP_PHONE_NUMBER_ID'),

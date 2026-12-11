@@ -24,7 +24,7 @@ One-time setup:
    - secrets `APPLE_TEAM_ID` (Membership details page), `ASC_KEY_ID`, `ASC_ISSUER_ID`, and `ASC_KEY_P8` (the full text of the `.p8` file). The longer `APP_STORE_CONNECT_*` names also work;
    - optional variables `API_BASE` (server address, e.g. the final domain) and `IOS_BUNDLE_ID` (if not `com.khaleeji.water`).
 
-Then run Actions > TestFlight > Run workflow, or push a tag like `ios-v1.0.0`. The build number is the workflow run number; the version is `version:` in `pubspec.yaml`. After Apple processes the build, add testers in App Store Connect > TestFlight. Internal testers (up to 100 team members) can install right away; external testers need a short Beta App Review, and the reviewer can log in with the demo code while `OTP_DEMO=true`.
+Then run Actions > TestFlight > Run workflow, or push a tag like `ios-v1.0.0`. The build number is the workflow run number; the version is `version:` in `pubspec.yaml`. After Apple processes the build, add testers in App Store Connect > TestFlight. Internal testers (up to 100 team members) can install right away; external testers need a short Beta App Review, and the reviewer can log in with the demo code 1234 while `OTP_PROVIDER=demo` (the default).
 
 ## Moving to another domain
 Set `APP_URL` in the server's `.env`, then set the GitHub variable `API_BASE` to the new address and rebuild the apps. Builds already installed keep calling the old address, so keep the old domain serving the same site (not a redirect, which drops POST requests) until users have updated.

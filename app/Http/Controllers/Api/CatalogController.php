@@ -101,8 +101,11 @@ class CatalogController extends Controller
             'whatsapp' => Setting::get('whatsapp'),
             'support_email' => Setting::get('support_email'),
             'payment_methods' => ['wallet', 'knet', 'card', 'apple_pay'],
-            'otp_demo' => (bool) config('khaleeji.otp_demo'),
+            'otp_demo' => Otp::demo(),
+            'otp_provider' => Otp::provider(),
             'otp_channels' => Otp::channels(),
+            'otp_length' => Otp::demo() ? 4 : Otp::length(),
+            'otp_resend_after' => Otp::resendSeconds(),
             'payment_done_path' => '/pay/app/',
         ]);
     }

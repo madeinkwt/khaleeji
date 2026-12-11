@@ -5,9 +5,10 @@ import 'package:http/http.dart' as http;
 const String kBaseUrl = String.fromEnvironment('API_BASE', defaultValue: 'https://water.nrunited.com');
 
 class ApiException implements Exception {
-  ApiException(this.message, [this.status = 0]);
+  ApiException(this.message, [this.status = 0, this.retryAfter = 0]);
   final String message;
   final int status;
+  final int retryAfter;
   @override
   String toString() => message;
 }
@@ -63,7 +64,8 @@ class Api {
         final first = errors.values.first;
         if (first is List && first.isNotEmpty) msg = first.first.toString();
       }
-      throw ApiException(msg, r.statusCode);
+      final retry = data['retry_after'];
+      throw ApiException(msg, r.statusCode, retry is num ? retry.toInt() : 0);
     }
     return data;
   }

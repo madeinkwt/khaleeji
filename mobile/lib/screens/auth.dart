@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+
+import '../api.dart';
 
 import '../state.dart';
 import '../ui.dart';
@@ -29,7 +33,13 @@ class _LoginScreenState extends State<LoginScreen> {
       final r = await s.api.post('/auth/send-code', {'phone': phone.text, 'channel': channel});
       if (!mounted) return;
       final ok = await Navigator.of(context).push<bool>(MaterialPageRoute(
-          builder: (_) => VerifyScreen(phone: r['phone'], channel: r['channel'] ?? channel, demo: r['demo'] == true)));
+          builder: (_) => VerifyScreen(
+                phone: r['phone'],
+                channel: r['channel'] ?? channel,
+                demo: r['demo'] == true,
+                codeLength: (r['code_length'] as num?)?.toInt() ?? 4,
+                resendAfter: (r['resend_after'] as num?)?.toInt() ?? 60,
+              )));
       if (ok == true && mounted) Navigator.of(context).pop(true);
     } catch (e) {
       if (mounted) toast(context, '$e', error: true);
@@ -99,10 +109,12 @@ class _LoginScreenState extends State<LoginScreen> {
 }
 
 class VerifyScreen extends StatefulWidget {
-  const VerifyScreen({super.key, required this.phone, this.channel = 'sms', this.demo = false});
+  const VerifyScreen({super.key, required this.phone, this.channel = 'sms', this.demo = false, this.codeLength = 4, this.resendAfter = 60});
   final String phone;
   final String channel;
   final bool demo;
+  final int codeLength;
+  final int resendAfter;
   @override
   State<VerifyScreen> createState() => _VerifyScreenState();
 }
@@ -110,6 +122,59 @@ class VerifyScreen extends StatefulWidget {
 class _VerifyScreenState extends State<VerifyScreen> {
   final code = TextEditingController();
   bool busy = false;
+  late int resendIn = widget.resendAfter;
+  Timer? timer;
+
+  int get digits => widget.demo ? 4 : widget.codeLength.clamp(4, 6).toInt();
+
+  @override
+  void initState() {
+    super.initState();
+    startTimer();
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    code.dispose();
+    super.dispose();
+  }
+
+  void startTimer() {
+    timer?.cancel();
+    if (resendIn <= 0) return;
+    timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      if (!mounted) return;
+      setState(() => resendIn = resendIn <= 1 ? 0 : resendIn - 1);
+      if (resendIn <= 0) timer?.cancel();
+    });
+  }
+
+  Future<void> resend() async {
+    if (resendIn > 0 || busy) return;
+    final s = st(context);
+    setState(() => busy = true);
+    try {
+      final r = await s.api.post('/auth/send-code', {'phone': widget.phone, 'channel': widget.channel});
+      if (!mounted) return;
+      setState(() {
+        resendIn = (r['resend_after'] as num?)?.toInt() ?? 60;
+        code.clear();
+      });
+      startTimer();
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.retryAfter > 0) {
+        setState(() => resendIn = e.retryAfter);
+        startTimer();
+      }
+      toast(context, e.message, error: true);
+    } catch (e) {
+      if (mounted) toast(context, '$e', error: true);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
 
   Future<void> verify() async {
     final s = st(context);
@@ -143,18 +208,23 @@ class _VerifyScreenState extends State<VerifyScreen> {
             controller: code,
             autofocus: true,
             keyboardType: TextInputType.number,
-            maxLength: 4,
+            maxLength: digits,
             textAlign: TextAlign.center,
             textDirection: TextDirection.ltr,
             style: const TextStyle(fontSize: 26, letterSpacing: 14, fontWeight: FontWeight.w800),
             decoration: const InputDecoration(counterText: ''),
             onChanged: (v) {
-              if (v.length == 4) verify();
+              if (v.length == digits) verify();
             },
           ),
           if (widget.demo) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.t('demo_hint'), style: const TextStyle(fontSize: 12, color: K.muted))),
           const SizedBox(height: 16),
           SizedBox(width: double.infinity, child: BlueButton(label: s.t('verify'), busy: busy, onPressed: verify)),
+          const SizedBox(height: 10),
+          TextButton(
+            onPressed: resendIn > 0 || busy ? null : resend,
+            child: Text(resendIn > 0 ? '${s.t('resend_wait')} $resendIn' : s.t('resend'), style: TextStyle(color: resendIn > 0 ? K.muted : K.azure, fontWeight: FontWeight.w700)),
+          ),
         ]),
       ),
     ]);

@@ -9,12 +9,12 @@ Base URL: `{APP_URL}/api/v1` (currently `https://water.nrunited.com/api/v1`)
 ## Login (OTP)
 | Method | Path | Body | Returns |
 |---|---|---|---|
-| POST | /auth/send-code | `phone` (8-digit Kuwaiti mobile), `channel` (`whatsapp` or `sms`, optional) | `phone`, `channel`, `demo`; 503 if the message could not be sent |
-| POST | /auth/verify | `phone`, `code`, `device_name` | `token`, `user` |
+| POST | /auth/send-code | `phone` (8-digit Kuwaiti mobile), `channel` (`whatsapp` or `sms`, optional) | `phone`, `channel`, `demo`, `code_length`, `resend_after` (seconds), `expires_in`. 422 if the Kapso sandbox session is not active, 429 when resend is on cooldown or the number is rate limited (`retry_after` seconds), 503 if the message could not be sent |
+| POST | /auth/verify | `phone`, `code`, `device_name` | `token`, `user`. 422 when the code is wrong, expired, or out of attempts |
 | POST | /auth/logout | | revokes this token |
 | GET / PATCH | /me | `name`, `email`, `locale` | user (wallet balance, points) |
 
-`GET /config` lists the offered channels in `otp_channels` (first is the default). While `demo: true` the code is always 1234.
+`GET /config` lists the offered channels in `otp_channels` (first is the default) and the active mode in `otp_provider` (`demo`, `kapso`, or `meta`) and `otp_demo`. It also returns `otp_length` and `otp_resend_after`. While `otp_demo` is true the code is always 1234. With `otp_provider=kapso`, WhatsApp codes are a random 4 to 6 digit code (`OTP_LENGTH`, default 4), sent as bilingual plain text.
 
 ## Catalogue (no login needed)
 GET /config, /home, /products?category=slug&mosque=1, /products/{id}, /areas, /mosques?area_id=&q=, /faq, /notifications, /terms, /packages, /coupon-books
