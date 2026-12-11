@@ -20,6 +20,8 @@ Route::prefix('v1')->middleware(ApiLocale::class)->group(function () {
     Route::get('/areas', [CatalogController::class, 'areas']);
     Route::get('/mosques', [CatalogController::class, 'mosques']);
     Route::get('/faq', [CatalogController::class, 'faq']);
+    Route::get('/notifications', [CatalogController::class, 'notifications']);
+    Route::get('/terms', [CatalogController::class, 'terms']);
     Route::get('/packages', [PlanController::class, 'packages']);
     Route::get('/coupon-books', [PlanController::class, 'couponBooks']);
 
@@ -42,6 +44,10 @@ Route::prefix('v1')->middleware(ApiLocale::class)->group(function () {
         Route::get('/orders', [OrderController::class, 'index']);
         Route::post('/orders', [OrderController::class, 'store']);
         Route::get('/orders/{number}', [OrderController::class, 'show']);
+        Route::post('/orders/{number}/reorder', [OrderController::class, 'reorder']);
+
+        Route::post('/notifications/read-all', [CatalogController::class, 'readNotifications']);
+        Route::post('/notifications/{notification}/read', [CatalogController::class, 'readNotification']);
 
         Route::post('/packages/{package}/subscribe', [PlanController::class, 'subscribe']);
         Route::get('/subscriptions', [PlanController::class, 'subscriptions']);

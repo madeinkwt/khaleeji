@@ -6,6 +6,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CheckoutController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\MosqueController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PackageController;
 use App\Http\Controllers\PaymentController;
@@ -22,6 +23,10 @@ Route::get('/lang/{locale}', [AuthController::class, 'lang'])->name('lang');
 Route::get('/packages', [PackageController::class, 'index'])->name('packages');
 Route::get('/coupons', [CouponController::class, 'index'])->name('coupons');
 Route::get('/faq', [AccountController::class, 'faq'])->name('faq');
+Route::get('/offers', [ShopController::class, 'offers'])->name('offers');
+Route::post('/offers/{offer}/add', [ShopController::class, 'addOffer'])->name('offers.add');
+Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications');
+Route::get('/terms', [AccountController::class, 'terms'])->name('terms');
 
 Route::get('/pay/app/{uuid}', [PaymentController::class, 'appDemo'])->name('pay.app');
 Route::post('/pay/app/{uuid}', [PaymentController::class, 'appDemoComplete'])->middleware('throttle:20,1');
@@ -49,6 +54,7 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/orders', [OrderController::class, 'index'])->name('orders');
     Route::get('/orders/{number}', [OrderController::class, 'show'])->name('orders.show');
+    Route::post('/orders/{number}/reorder', [OrderController::class, 'reorder'])->name('orders.reorder');
 
     Route::get('/packages/{package}', [PackageController::class, 'show'])->name('packages.show');
     Route::post('/packages/{package}', [PackageController::class, 'subscribe']);

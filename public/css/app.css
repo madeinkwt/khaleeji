@@ -419,3 +419,40 @@ section[id] { scroll-margin-top: 90px; }
 .page-loader span { font-weight: 800; color: var(--navy); font-size: 18px; }
 .page-loader.done { opacity: 0; visibility: hidden; }
 .loading-mark { display: block; width: 72px; height: 72px; margin: 20px auto; }
+
+/* Home: carousel, offers, wallet, contact */
+.carousel { display: flex; flex-direction: column; gap: 10px; }
+.carousel-scroller { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 24px; }
+.carousel-scroller::-webkit-scrollbar { display: none; }
+.carousel-scroller .banner { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.carousel-dots { display: flex; justify-content: center; gap: 6px; }
+.carousel-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 99px; background: var(--mist); cursor: pointer; }
+.carousel-dots button.on { width: 18px; background: var(--azure); }
+.wallet-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wallet-bit { display: flex; align-items: center; gap: 10px; }
+.wallet-bit .ic { color: var(--azure); }
+.hscroll .offer-card { width: 250px; flex-shrink: 0; display: flex; flex-direction: column; gap: 6px; padding: 14px; }
+.offer-card img { height: 72px; width: auto; object-fit: contain; align-self: center; }
+.offer-art { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: rgba(47, 155, 232, .12); color: var(--azure); }
+.save-badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 999px; background: var(--navy); color: #fff; font-size: 11px; font-weight: 800; white-space: nowrap; }
+.order-again { display: flex; align-items: center; gap: 12px; }
+.order-again a { color: inherit; }
+.contact-strip { display: flex; flex-wrap: wrap; gap: 8px; }
+.contact-chip { display: inline-flex; align-items: center; gap: 8px; padding: 10px 14px; border-radius: 16px; font-size: 13px; font-weight: 700; color: var(--gulf); }
+.contact-chip .ic { color: var(--azure); }
+.contact-chip .ltr { font-weight: 600; color: var(--muted); }
+.terms { white-space: pre-wrap; line-height: 1.75; margin: 0; }
+.certs .cert { width: 168px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 12px; text-align: center; font-size: 13px; }
+.cert img { height: 48px; width: auto; object-fit: contain; }
+.cert .ic { color: var(--azure); }
+.store-badge { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; border-radius: 12px; background: var(--navy); color: #fff; min-height: 48px; text-decoration: none; }
+.store-badge small { display: block; font-size: 9px; letter-spacing: .06em; color: #CFE6F8; font-weight: 700; text-transform: uppercase; }
+.store-badge span { font-weight: 800; font-size: 14px; line-height: 1.15; }
+.land-stores { display: flex; flex-wrap: wrap; gap: 10px; }
+.land-footer { display: grid; gap: 16px; align-items: start; }
+.land-footer-links { display: flex; flex-wrap: wrap; gap: 12px 18px; }
+.land-footer-links a { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--gulf); }
+.land-footer-links .ic { color: var(--azure); }
+@media (min-width: 960px) {
+  .land-footer { grid-template-columns: 1.2fr 1.4fr 1fr; align-items: center; }
+}

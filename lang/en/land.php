@@ -42,4 +42,8 @@ return [
     'step3_d' => 'Track your order until it arrives.',
     'final_title' => 'Ready for your first order?',
     'final_sub' => 'Sign in with your Kuwaiti mobile number. No password needed.',
+    'cert_title' => 'Certifications',
+    'store_on' => 'Download on',
+    'app_store' => 'App Store',
+    'play_store' => 'Google Play',
 ];

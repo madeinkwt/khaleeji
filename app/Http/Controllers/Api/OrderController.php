@@ -9,6 +9,7 @@ use App\Models\Setting;
 use App\Services\Cart;
 use App\Services\Checkout;
 use App\Services\Loyalty;
+use App\Services\Reorder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use RuntimeException;
@@ -76,6 +77,25 @@ class OrderController extends Controller
         $order = $request->user()->orders()->with('items')->where('number', $number)->firstOrFail();
 
         return response()->json(['data' => Present::order($order, true)]);
+    }
+
+    /** Returns the products to add. The app keeps the cart on the phone. */
+    public function reorder(Request $request, string $number)
+    {
+        $order = $request->user()->orders()->where('number', $number)->firstOrFail();
+        $lines = Reorder::lines($order);
+        if ($lines->isEmpty()) {
+            return response()->json(['message' => __('app.reorder_unavailable')], 422);
+        }
+
+        return response()->json([
+            'added' => (int) $lines->sum('qty'),
+            'items' => $lines->map(fn ($line) => [
+                'product_id' => $line['product']->id,
+                'qty' => $line['qty'],
+                'product' => Present::product($line['product']),
+            ])->values(),
+        ]);
     }
 
     private function cartData(Request $request, bool $placing): array

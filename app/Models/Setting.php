@@ -8,9 +8,13 @@ use Illuminate\Support\Facades\Cache;
 class Setting extends Model
 {
     protected $primaryKey = 'key';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
+
     public $timestamps = false;
+
     protected $guarded = [];
 
     public const DEFAULTS = [
@@ -19,6 +23,11 @@ class Setting extends Model
         'min_order' => '0',
         'support_phone' => '',
         'whatsapp' => '',
+        'support_email' => '',
+        'terms_ar' => '',
+        'terms_en' => '',
+        'app_store_url' => '',
+        'play_store_url' => '',
     ];
 
     public static function get(string $key, $default = null)

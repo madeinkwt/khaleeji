@@ -22,4 +22,7 @@
       @if ($order->points_earned && $order->payment_status === 'paid')<p class="muted small" style="margin:6px 0 0">{{ __('app.earned_points', ['points' => $order->points_earned]) }}</p>@endif
     @endif
   </div>
+  @if ($order->status !== 'cancelled')
+    <form method="post" action="{{ route('orders.reorder', $order->number) }}">@csrf<button class="btn btn-block">{{ __('app.reorder') }}</button></form>
+  @endif
 </x-layouts.app>

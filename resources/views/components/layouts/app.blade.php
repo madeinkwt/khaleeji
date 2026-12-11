@@ -38,6 +38,45 @@
   })();
 </script>
 <script>
+  function bannerCarousel() {
+    return {
+      i: 0,
+      n: 1,
+      timer: null,
+      init() {
+        this.n = this.$refs.scroller ? this.$refs.scroller.children.length : 1;
+        this.play();
+      },
+      play() {
+        this.stop();
+        if (this.n < 2) return;
+        this.timer = setInterval(() => this.go(this.i + 1), 4500);
+      },
+      stop() { if (this.timer) clearInterval(this.timer); this.timer = null; },
+      destroy() { this.stop(); },
+      go(n) {
+        const sc = this.$refs.scroller;
+        if (!sc) return;
+        this.i = ((n % this.n) + this.n) % this.n;
+        const slide = sc.children[this.i];
+        if (!slide) return;
+        const delta = slide.getBoundingClientRect().left - sc.getBoundingClientRect().left;
+        if (Math.abs(delta) > 2) sc.scrollBy({ left: delta, behavior: 'smooth' });
+      },
+      sync() {
+        const sc = this.$refs.scroller;
+        if (!sc) return;
+        const mid = sc.getBoundingClientRect().left + sc.clientWidth / 2;
+        let best = 0, bestDist = Infinity;
+        [...sc.children].forEach((el, idx) => {
+          const r = el.getBoundingClientRect();
+          const d = Math.abs(r.left + r.width / 2 - mid);
+          if (d < bestDist) { bestDist = d; best = idx; }
+        });
+        this.i = best;
+      },
+    };
+  }
   function cartItem(id, qty) {
     return {
       qty,

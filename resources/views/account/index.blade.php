@@ -19,6 +19,7 @@
   <div class="glass list">
     <a href="{{ route('lang', app()->getLocale() === 'ar' ? 'en' : 'ar') }}"><x-ico name="globe"/><span class="grow">{{ __('app.language') }}</span><span class="muted small">{{ __('app.switch_lang') }}</span></a>
     <a href="{{ route('faq') }}"><x-ico name="help"/><span class="grow">{{ __('app.faq') }}</span><x-ico name="chevron" class="end flip" :size="18"/></a>
+    <a href="{{ route('terms') }}"><x-ico name="receipt"/><span class="grow">{{ __('app.terms') }}</span><x-ico name="chevron" class="end flip" :size="18"/></a>
     <form method="post" action="{{ route('logout') }}">@csrf<x-ico name="logout"/><button class="grow" style="background:none;border:none;text-align:start;padding:0;cursor:pointer;color:var(--warn)">{{ __('app.logout') }}</button></form>
   </div>
 </x-layouts.app>

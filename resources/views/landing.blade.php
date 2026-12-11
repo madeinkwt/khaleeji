@@ -23,7 +23,15 @@
         <a class="btn btn-ghost" href="{{ route('shop', ['for' => 'mosque']) }}"><x-ico name="mosque" :size="20"/>{{ __('land.cta_mosque') }}</a>
       </div>
       <div class="land-stores">
-        <span class="glass store"><x-ico name="phone" :size="18"/>{{ __('land.app_soon') }}</span>
+        @if ($appStore)
+          <a class="store-badge" href="{{ $appStore }}" target="_blank" rel="noopener"><x-ico name="phone" :size="18"/><span><small>{{ __('land.store_on') }}</small>{{ __('land.app_store') }}</span></a>
+        @endif
+        @if ($playStore)
+          <a class="store-badge" href="{{ $playStore }}" target="_blank" rel="noopener"><x-ico name="bag" :size="18"/><span><small>{{ __('land.store_on') }}</small>{{ __('land.play_store') }}</span></a>
+        @endif
+        @if (! $appStore && ! $playStore)
+          <span class="glass store"><x-ico name="phone" :size="18"/>{{ __('land.app_soon') }}</span>
+        @endif
       </div>
     </div>
     <div class="land-hero-art" aria-hidden="true">
@@ -97,11 +105,29 @@
       <div class="land-packages">
         @foreach ($packages as $package)
           <a href="{{ route('packages.show', $package) }}" class="glass card stack-sm land-package">
-            <div class="row-between"><strong>{{ $package->tr('name') }}</strong><span class="pill">{{ __('app.'.$package->period) }}</span></div>
+            <div class="row-between"><strong>{{ $package->tr('name') }}</strong><span style="display:flex;gap:6px;align-items:center"><x-save-badge :percent="$package->savePercent()"/><span class="pill">{{ __('app.'.$package->period) }}</span></span></div>
             <span class="muted small">{{ trans_choice('app.deliveries_per', $package->deliveries, ['count' => $package->deliveries]) }}</span>
             <div><span class="price" style="font-size:22px">{{ money($package->price) }} {{ __('app.kwd') }}</span> @if ($package->old_price)<span class="old-price">{{ money($package->old_price) }}</span>@endif</div>
             <span class="btn btn-sm">{{ __('app.subscribe') }}</span>
           </a>
+        @endforeach
+      </div>
+    </section>
+  @endif
+
+  @if ($certifications->isNotEmpty())
+    <section class="stack">
+      <div class="section-title"><h2>{{ __('land.cert_title') }}</h2></div>
+      <div class="hscroll certs">
+        @foreach ($certifications as $cert)
+          <div class="glass cert">
+            @if ($cert->image)
+              <img src="{{ asset('storage/'.$cert->image) }}" alt="">
+            @else
+              <x-ico name="check" :size="22"/>
+            @endif
+            <strong>{{ $cert->tr('name') }}</strong>
+          </div>
         @endforeach
       </div>
     </section>
@@ -130,9 +156,23 @@
     <img src="{{ asset('images/demo/gallon.png') }}" alt="" loading="lazy">
   </section>
 
-  <footer class="land-footer muted small">
-    <span class="brand" style="font-size:16px"><x-logo :size="22"/>{{ __('app.brand') }}</span>
-    <span>© {{ date('Y') }} {{ __('app.brand') }}</span>
-    <a href="{{ route('faq') }}">{{ __('app.contact_us') }}</a>
+  <footer class="land-footer">
+    <div class="stack-sm">
+      <span class="brand" style="font-size:16px"><x-logo :size="22"/>{{ __('app.brand') }}</span>
+      <span class="muted small">© {{ date('Y') }} {{ __('app.brand') }}</span>
+    </div>
+    <div class="land-footer-links">
+      @if ($contact['phone'])<a href="tel:{{ preg_replace('/\s+/', '', $contact['phone']) }}"><x-ico name="phone" :size="16"/><span class="ltr">{{ $contact['phone'] }}</span></a>@endif
+      @if ($wa = whatsapp_url($contact['whatsapp']))<a href="{{ $wa }}" target="_blank" rel="noopener"><x-ico name="chat" :size="16"/>{{ __('app.whatsapp') }}</a>@endif
+      @if ($contact['email'])<a href="mailto:{{ $contact['email'] }}"><x-ico name="mail" :size="16"/>{{ $contact['email'] }}</a>@endif
+      @if (! $contact['phone'] && ! whatsapp_url($contact['whatsapp']) && ! $contact['email'])
+        <span class="muted small">{{ __('app.contact_empty') }}</span>
+      @endif
+    </div>
+    <div class="land-footer-links">
+      <a href="{{ route('faq') }}">{{ __('app.faq') }}</a>
+      <a href="{{ route('terms') }}">{{ __('app.terms') }}</a>
+      <a href="{{ route('shop') }}">{{ __('app.order_now') }}</a>
+    </div>
   </footer>
 </x-layouts.app>

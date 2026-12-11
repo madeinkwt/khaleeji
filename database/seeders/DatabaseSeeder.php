@@ -8,8 +8,10 @@ use App\Models\Category;
 use App\Models\CouponBook;
 use App\Models\Faq;
 use App\Models\Mosque;
+use App\Models\Offer;
 use App\Models\Package;
 use App\Models\Product;
+use App\Models\PromoNotification;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -107,6 +109,31 @@ class DatabaseSeeder extends Seeder
             ];
             foreach ($faqs as $i => [$qa, $qe, $aa, $ae]) {
                 Faq::create(['question_ar' => $qa, 'question_en' => $qe, 'answer_ar' => $aa, 'answer_en' => $ae, 'sort' => $i]);
+            }
+        }
+
+        if (! PromoNotification::exists()) {
+            PromoNotification::create([
+                'title_ar' => 'أهلاً بك في خليجي',
+                'title_en' => 'Welcome to Khaleeji',
+                'body_ar' => 'اطلب مياهك وسنوصلها إلى باب بيتك.',
+                'body_en' => 'Order your water and we will bring it to your door.',
+                'link' => '/shop',
+            ]);
+        }
+
+        if (! Offer::exists()) {
+            $products = Product::active()->orderBy('sort')->take(2)->get();
+            if ($products->isNotEmpty()) {
+                $offer = Offer::create([
+                    'name_ar' => 'عرض العائلة',
+                    'name_en' => 'Family offer',
+                    'description_ar' => 'أكثر من منتج في طلب واحد',
+                    'description_en' => 'More than one product in a single order',
+                ]);
+                foreach ($products as $product) {
+                    $offer->items()->create(['product_id' => $product->id, 'quantity' => 1]);
+                }
             }
         }
     }

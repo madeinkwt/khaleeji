@@ -26,6 +26,13 @@ class AppState extends ChangeNotifier {
   Map<String, dynamic>? mosque;
 
   bool get loggedIn => api.token != null;
+  int unread = 0;
+
+  void setUnread(int n) {
+    if (unread == n) return;
+    unread = n;
+    notifyListeners();
+  }
   int get cartCount => cart.values.fold(0, (a, b) => a + b);
   String t(String key) => tr(key, lang);
 
@@ -92,6 +99,7 @@ class AppState extends ChangeNotifier {
     }
     api.token = null;
     user = null;
+    unread = 0;
     await _prefs?.remove('token');
     notifyListeners();
   }

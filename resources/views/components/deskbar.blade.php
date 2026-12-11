@@ -19,6 +19,7 @@
   </nav>
   <div class="deskbar-end">
     <a class="round-btn" href="{{ route('lang', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" aria-label="{{ __('app.language') }}"><x-ico name="globe"/></a>
+    <x-bell/>
     <a class="round-btn" href="{{ route('cart') }}" aria-label="{{ __('app.cart') }}"><x-ico name="cart"/>@if ($count)<span class="badge">{{ $count }}</span>@endif</a>
     @auth
       <a class="btn btn-ghost btn-sm" href="{{ route('account') }}"><x-ico name="user" :size="18"/>{{ \Illuminate\Support\Str::limit(auth()->user()->name ?: __('app.account'), 14) }}</a>

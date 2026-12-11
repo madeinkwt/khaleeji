@@ -1,7 +1,9 @@
-@props(['title' => null, 'back' => null, 'cart' => true])
+@props(['title' => null, 'back' => null, 'cart' => true, 'bell' => false])
 <header @class(['topbar', 'brand-only' => ! $title && ! $back])>
   @if ($back)
     <a class="round-btn" href="{{ $back }}" aria-label="{{ __('app.back') }}"><x-ico name="back" class="flip"/></a>
+  @elseif ($bell)
+    <span class="m-only" style="display:inline-flex"><x-bell/></span>
   @else
     <a class="round-btn m-only" href="{{ route('lang', app()->getLocale() === 'ar' ? 'en' : 'ar') }}" aria-label="{{ __('app.language') }}"><x-ico name="globe"/></a>
   @endif

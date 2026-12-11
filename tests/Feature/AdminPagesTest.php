@@ -23,12 +23,13 @@ class AdminPagesTest extends TestCase
 
         $this->actingAs($admin);
         $paths = ['/admin', '/admin/orders', "/admin/orders/{$order->id}/edit"];
-        foreach (['products', 'categories', 'areas', 'mosques', 'mosque-requests', 'packages', 'subscriptions', 'coupon-books', 'paper-coupons', 'banners', 'faqs', 'users', 'wallet-transactions'] as $r) {
+        foreach (['products', 'categories', 'areas', 'mosques', 'mosque-requests', 'packages', 'subscriptions', 'coupon-books', 'paper-coupons', 'banners', 'faqs', 'users', 'wallet-transactions', 'promo-notifications', 'offers', 'certifications'] as $r) {
             $paths[] = "/admin/$r";
         }
-        foreach (['products', 'categories', 'areas', 'mosques', 'packages', 'coupon-books', 'paper-coupons', 'banners', 'faqs', 'users'] as $r) {
+        foreach (['products', 'categories', 'areas', 'mosques', 'packages', 'coupon-books', 'paper-coupons', 'banners', 'faqs', 'users', 'promo-notifications', 'offers', 'certifications'] as $r) {
             $paths[] = "/admin/$r/create";
         }
+        $paths[] = '/admin/settings';
         $paths[] = '/admin/products/1/edit';
         $paths[] = "/admin/users/{$customer->id}/edit";
         foreach ($paths as $path) {
@@ -40,7 +41,7 @@ class AdminPagesTest extends TestCase
 
     public function test_customer_pages_load_for_guest(): void
     {
-        foreach (['/', '/shop', '/shop?for=mosque', '/cart', '/packages', '/coupons', '/faq', '/login'] as $path) {
+        foreach (['/', '/home', '/shop', '/shop?for=mosque', '/cart', '/packages', '/coupons', '/offers', '/notifications', '/terms', '/faq', '/login'] as $path) {
             $this->get($path)->assertOk();
         }
         $this->get('/checkout')->assertRedirect('/login');
