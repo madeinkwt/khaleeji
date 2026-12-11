@@ -87,4 +87,5 @@ jobs:
 
       - name: Remove key
         if: always()
+        working-directory: .
         run: rm -rf "$RUNNER_TEMP/asc"
