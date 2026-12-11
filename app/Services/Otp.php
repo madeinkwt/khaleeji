@@ -4,7 +4,7 @@ namespace App\Services;
 
 use App\Models\OtpCode;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\RateLimiter;
 
 class Otp
 {
@@ -40,39 +40,132 @@ class Otp
         return in_array($requested, static::channels(), true) ? $requested : static::channels()[0];
     }
 
-    /** Create a fresh code and deliver it; false when the provider rejected the message. */
-    public static function send(string $phone, string $channel = 'sms'): bool
+    /** demo (fixed 1234), kapso (sandbox plain text), or meta (Cloud API template). */
+    public static function provider(): string
     {
-        $code = config('khaleeji.otp_demo') ? '1234' : (string) random_int(1000, 9999);
+        $provider = (string) config('khaleeji.otp_provider', 'demo');
+
+        return in_array($provider, ['demo', 'kapso', 'meta'], true) ? $provider : 'demo';
+    }
+
+    public static function demo(): bool
+    {
+        return static::provider() === 'demo';
+    }
+
+    /** Code length for a real provider. Demo mode always sends 1234. */
+    public static function length(): int
+    {
+        return max(4, min(6, (int) config('khaleeji.otp_length', 4)));
+    }
+
+    public static function ttlMinutes(): int
+    {
+        return max(1, (int) config('khaleeji.otp_ttl_minutes', 5));
+    }
+
+    public static function maxAttempts(): int
+    {
+        return max(1, (int) config('khaleeji.otp_max_attempts', 5));
+    }
+
+    public static function resendSeconds(): int
+    {
+        return max(1, (int) config('khaleeji.otp_resend_seconds', 60));
+    }
+
+    public static function delivery(): OtpDelivery
+    {
+        return static::provider() === 'kapso' ? app(KapsoOtp::class) : app(MetaOtp::class);
+    }
+
+    /** Create a fresh code and deliver it. Failures leave no live code and do not start the cooldown. */
+    public static function send(string $phone, string $channel = 'sms'): OtpSendResult
+    {
+        if ($blocked = static::blocked($phone)) {
+            return $blocked;
+        }
+
+        $code = static::demo() ? '1234' : static::code();
         OtpCode::where('phone', $phone)->whereNull('used_at')->delete();
         OtpCode::create([
             'phone' => $phone,
             'code_hash' => Hash::make($code),
-            'expires_at' => now()->addMinutes(5),
+            'expires_at' => now()->addMinutes(static::ttlMinutes()),
         ]);
 
         if ($channel === 'whatsapp') {
-            return app(WhatsAppOtp::class)->send($phone, $code, app()->getLocale());
+            $delivery = static::delivery()->send($phone, $code, app()->getLocale());
+            if (! $delivery->sent) {
+                OtpCode::where('phone', $phone)->whereNull('used_at')->delete();
+
+                return OtpSendResult::failed($delivery->error ?? 'rejected');
+            }
+        } else {
+            app(SmsSender::class)->send($phone, __('app.otp_sms', ['code' => $code]));
         }
 
-        app(SmsSender::class)->send($phone, __('app.otp_sms', ['code' => $code]));
+        static::markSent($phone);
 
-        return true;
+        return OtpSendResult::sent(static::resendSeconds());
     }
 
-    public static function verify(string $phone, string $code): bool
+    /**
+     * ok, invalid (wrong or missing), expired, or locked (too many guesses).
+     */
+    public static function check(string $phone, string $code): string
     {
-        $otp = OtpCode::where('phone', $phone)->whereNull('used_at')->latest()->first();
-        if (! $otp || $otp->expires_at->isPast() || $otp->attempts >= 5) {
-            return false;
+        $otp = OtpCode::where('phone', $phone)->whereNull('used_at')->latest('id')->first();
+        if (! $otp) {
+            return 'invalid';
+        }
+        if ($otp->expires_at->isPast()) {
+            return 'expired';
+        }
+        if ($otp->attempts >= static::maxAttempts()) {
+            return 'locked';
         }
         if (! Hash::check($code, $otp->code_hash)) {
             $otp->increment('attempts');
 
-            return false;
+            return $otp->attempts >= static::maxAttempts() ? 'locked' : 'invalid';
         }
         $otp->update(['used_at' => now()]);
 
-        return true;
+        return 'ok';
+    }
+
+    public static function verify(string $phone, string $code): bool
+    {
+        return static::check($phone, $code) === 'ok';
+    }
+
+    private static function code(): string
+    {
+        $length = static::length();
+
+        return str_pad((string) random_int(0, (10 ** $length) - 1), $length, '0', STR_PAD_LEFT);
+    }
+
+    private static function blocked(string $phone): ?OtpSendResult
+    {
+        $rateKey = 'otp-rate:'.$phone;
+        $max = max(1, (int) config('khaleeji.otp_rate_max', 5));
+        if (RateLimiter::tooManyAttempts($rateKey, $max)) {
+            return OtpSendResult::failed('rate_limit', RateLimiter::availableIn($rateKey));
+        }
+        $coolKey = 'otp-cool:'.$phone;
+        if (RateLimiter::tooManyAttempts($coolKey, 1)) {
+            return OtpSendResult::failed('cooldown', RateLimiter::availableIn($coolKey));
+        }
+
+        return null;
+    }
+
+    private static function markSent(string $phone): void
+    {
+        $decay = max(1, (int) config('khaleeji.otp_rate_decay', 600));
+        RateLimiter::hit('otp-rate:'.$phone, $decay);
+        RateLimiter::hit('otp-cool:'.$phone, static::resendSeconds());
     }
 }

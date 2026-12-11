@@ -15,6 +15,7 @@ class WhatsAppOtpTest extends TestCase
     {
         parent::setUp();
         config([
+            'khaleeji.otp_provider' => 'demo',
             'khaleeji.otp_demo' => true,
             'khaleeji.otp_channels' => 'whatsapp,sms',
             'services.whatsapp.token' => 'test-token',
@@ -68,7 +69,11 @@ class WhatsAppOtpTest extends TestCase
 
     public function test_config_lists_the_offered_channels(): void
     {
-        $this->getJson('/api/v1/config')->assertOk()->assertJson(['otp_channels' => ['whatsapp', 'sms']]);
+        $this->getJson('/api/v1/config')->assertOk()->assertJson([
+            'otp_channels' => ['whatsapp', 'sms'],
+            'otp_demo' => true,
+            'otp_provider' => 'demo',
+        ]);
     }
 
     public function test_web_login_offers_whatsapp_and_remembers_the_channel_for_verify(): void

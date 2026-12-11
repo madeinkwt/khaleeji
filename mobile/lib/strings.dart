@@ -19,6 +19,8 @@ const Map<String, Map<String, String>> _t = {
   'send_sms': {'ar': 'أرسل الرمز برسالة نصية', 'en': 'Send code by SMS'},
   'open_whatsapp': {'ar': 'افتح واتساب', 'en': 'Open WhatsApp'},
   'verify': {'ar': 'تأكيد', 'en': 'Verify'},
+  'resend': {'ar': 'إعادة الإرسال', 'en': 'Resend code'},
+  'resend_wait': {'ar': 'إعادة الإرسال خلال', 'en': 'Resend in'},
   'demo_hint': {'ar': 'نسخة تجريبية: الرمز هو 1234', 'en': 'Demo version: the code is 1234'},
   'your_name': {'ar': 'اسمك', 'en': 'Your name'},
   'complete_profile': {'ar': 'أكمل ملفك', 'en': 'Complete your profile'},

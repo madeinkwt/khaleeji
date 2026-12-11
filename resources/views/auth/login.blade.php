@@ -22,7 +22,7 @@
         <button class="btn btn-block {{ $loop->first ? '' : 'btn-ghost' }}" name="channel" value="sms">{{ count($channels) > 1 ? __('app.send_sms') : __('app.send_code') }}</button>
       @endif
     @endforeach
-    @if (config('khaleeji.otp_demo'))<p class="muted small" style="margin:0;text-align:center">{{ __('app.otp_demo_hint') }}</p>@endif
+    @if (\App\Services\Otp::demo())<p class="muted small" style="margin:0;text-align:center">{{ __('app.otp_demo_hint') }}</p>@endif
   </form>
   <a class="muted small" style="text-align:center" href="{{ route('lang', app()->getLocale() === 'ar' ? 'en' : 'ar') }}">{{ __('app.switch_lang') }}</a>
 </x-layouts.app>

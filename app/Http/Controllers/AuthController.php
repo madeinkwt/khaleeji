@@ -6,7 +6,6 @@ use App\Models\User;
 use App\Services\Otp;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
@@ -21,16 +20,12 @@ class AuthController extends Controller
         if (! $phone) {
             return back()->withInput()->withErrors(['phone' => __('app.invalid_phone')]);
         }
-        $key = 'otp:'.$phone.':'.$request->ip();
-        if (RateLimiter::tooManyAttempts($key, 3)) {
-            return back()->withInput()->withErrors(['phone' => __('app.too_many')]);
-        }
-        RateLimiter::hit($key, 60);
         $channel = Otp::channel($request->input('channel'));
-        if (! Otp::send($phone, $channel)) {
-            return back()->withInput()->withErrors(['phone' => __('app.otp_send_failed')]);
+        $result = Otp::send($phone, $channel);
+        if (! $result->ok) {
+            return back()->withInput()->withErrors(['phone' => $result->message()]);
         }
-        session(['otp_phone' => $phone, 'otp_channel' => $channel]);
+        session(['otp_phone' => $phone, 'otp_channel' => $channel, 'otp_sent_at' => now()->timestamp]);
 
         return redirect()->route('verify');
     }
@@ -40,7 +35,14 @@ class AuthController extends Controller
         $phone = session('otp_phone');
         abort_unless($phone, 302, '', ['Location' => route('login')]);
 
-        return view('auth.verify', ['phone' => '+965 '.substr($phone, 3), 'channel' => session('otp_channel', 'sms')]);
+        $sentAt = (int) session('otp_sent_at', now()->timestamp);
+
+        return view('auth.verify', [
+            'phone' => '+965 '.substr($phone, 3),
+            'channel' => session('otp_channel', 'sms'),
+            'resendAfter' => max(0, Otp::resendSeconds() - (now()->timestamp - $sentAt)),
+            'codeLength' => Otp::demo() ? 4 : Otp::length(),
+        ]);
     }
 
     public function verify(Request $request)
@@ -51,15 +53,22 @@ class AuthController extends Controller
         }
         $code = preg_replace('/\D/', '', strtr((string) $request->input('code'), ['٠' => '0', '١' => '1', '٢' => '2',
             '٣' => '3', '٤' => '4', '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9']));
-        if (! Otp::verify($phone, $code)) {
-            return back()->withErrors(['code' => __('app.invalid_code')]);
+        $status = Otp::check($phone, $code);
+        if ($status !== 'ok') {
+            $key = match ($status) {
+                'expired' => 'app.otp_expired',
+                'locked' => 'app.otp_locked',
+                default => 'app.invalid_code',
+            };
+
+            return back()->withErrors(['code' => __($key)]);
         }
 
         $user = User::firstOrCreate(['phone' => $phone], ['locale' => app()->getLocale()]);
         $user->forceFill(['phone_verified_at' => now()])->save();
         Auth::login($user, true);
         $request->session()->regenerate();
-        session()->forget(['otp_phone', 'otp_channel']);
+        session()->forget(['otp_phone', 'otp_channel', 'otp_sent_at']);
 
         return $user->name ? redirect()->intended(route('home')) : redirect()->route('welcome');
     }

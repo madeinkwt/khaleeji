@@ -24,6 +24,22 @@ class OtpChannelsTest extends TestCase
         $this->assertSame(['sms'], Otp::channels());
     }
 
+    public function test_unknown_provider_stays_on_demo_and_length_stays_between_4_and_6(): void
+    {
+        config(['khaleeji.otp_provider' => 'kapso']);
+        $this->assertSame('kapso', Otp::provider());
+        $this->assertFalse(Otp::demo());
+
+        config(['khaleeji.otp_provider' => 'pigeon']);
+        $this->assertSame('demo', Otp::provider());
+        $this->assertTrue(Otp::demo());
+
+        config(['khaleeji.otp_length' => 9]);
+        $this->assertSame(6, Otp::length());
+        config(['khaleeji.otp_length' => 1]);
+        $this->assertSame(4, Otp::length());
+    }
+
     public function test_normalises_kuwaiti_numbers(): void
     {
         $this->assertSame('96555551234', Otp::normalise('+965 5555 1234'));
