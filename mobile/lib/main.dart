@@ -9,6 +9,7 @@ import 'screens/auth.dart';
 import 'screens/cart.dart';
 import 'screens/coupons.dart';
 import 'screens/home.dart';
+import 'screens/notices.dart';
 import 'screens/orders.dart';
 import 'state.dart';
 import 'ui.dart';
@@ -79,6 +80,12 @@ class KhaleejiApp extends StatelessWidget {
             page = const SubscriptionsScreen();
           case '/faq':
             page = const FaqScreen();
+          case '/offers':
+            page = const OffersScreen();
+          case '/notifications':
+            page = const NotificationsScreen();
+          case '/terms':
+            page = const TermsScreen();
           case '/profile':
             page = const ProfileScreen();
           default:
@@ -107,7 +114,7 @@ class ShellState extends State<Shell> {
   Widget build(BuildContext context) {
     final s = Provider.of<AppState>(context);
     final tabs = [
-      HomeTab(onShop: () => go(1)),
+      HomeTab(onShop: () => go(1), onCoupons: () => go(2)),
       const ShopTab(),
       const CouponsTab(),
       const OrdersTab(),

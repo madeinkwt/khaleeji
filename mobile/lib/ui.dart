@@ -195,10 +195,11 @@ class SectionTitle extends StatelessWidget {
 
 /// Screen header: back/lang button, title, cart button.
 class TopBar extends StatelessWidget implements PreferredSizeWidget {
-  const TopBar({super.key, this.title, this.showCart = true, this.showBack});
+  const TopBar({super.key, this.title, this.showCart = true, this.showBack, this.showBell = false});
   final String? title;
   final bool showCart;
   final bool? showBack;
+  final bool showBell;
   @override
   Size get preferredSize => const Size.fromHeight(64);
   @override
@@ -211,8 +212,10 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
         child: Row(children: [
           canPop
-              ? _CircleBtn(icon: Icons.arrow_back_ios_new_rounded, onTap: () => Navigator.of(context).pop())
-              : _CircleBtn(icon: Icons.language_rounded, onTap: () => s.setLang(s.lang == 'ar' ? 'en' : 'ar')),
+              ? _CircleBtn(icon: Directionality.of(context) == TextDirection.rtl ? Icons.arrow_forward_ios_rounded : Icons.arrow_back_ios_new_rounded, onTap: () => Navigator.of(context).pop())
+              : showBell
+                  ? _CircleBtn(icon: Icons.notifications_rounded, badge: s.unread, onTap: () => Navigator.of(context).pushNamed('/notifications'))
+                  : _CircleBtn(icon: Icons.language_rounded, onTap: () => s.setLang(s.lang == 'ar' ? 'en' : 'ar')),
           Expanded(
             child: title != null
                 ? Text(title!, textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: K.gulf))
@@ -458,10 +461,11 @@ void toast(BuildContext context, String msg, {bool error = false}) {
 
 /// Standard screen: water background + optional top bar + scrollable padded body.
 class Screen extends StatelessWidget {
-  const Screen({super.key, this.title, required this.children, this.showCart = true, this.bottom, this.onRefresh, this.showBar = true});
+  const Screen({super.key, this.title, required this.children, this.showCart = true, this.bottom, this.onRefresh, this.showBar = true, this.showBell = false});
   final String? title;
   final List<Widget> children;
   final bool showCart;
+  final bool showBell;
   final Widget? bottom;
   final Future<void> Function()? onRefresh;
   final bool showBar;
@@ -477,7 +481,7 @@ class Screen extends StatelessWidget {
       backgroundColor: Colors.transparent,
       body: WaterBackground(
         child: Column(children: [
-          if (showBar) TopBar(title: title, showCart: showCart),
+          if (showBar) TopBar(title: title, showCart: showCart, showBell: showBell),
           Expanded(child: list),
         ]),
       ),

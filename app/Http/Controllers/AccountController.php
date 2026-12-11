@@ -39,4 +39,13 @@ class AccountController extends Controller
             'whatsapp' => Setting::get('whatsapp'),
         ]);
     }
+
+    public function terms()
+    {
+        $locale = app()->getLocale() === 'en' ? 'en' : 'ar';
+
+        return view('account.terms', [
+            'body' => (string) Setting::get('terms_'.$locale),
+        ]);
+    }
 }

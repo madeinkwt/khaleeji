@@ -8,9 +8,11 @@ use App\Models\Banner;
 use App\Models\Category;
 use App\Models\CouponBook;
 use App\Models\Mosque;
+use App\Models\Offer;
 use App\Models\Order;
 use App\Models\Package;
 use App\Models\Product;
+use App\Models\PromoNotification;
 use App\Models\Subscription;
 use App\Models\User;
 use App\Models\UserCoupon;
@@ -116,8 +118,40 @@ class Present
             'id' => $p->id, 'name' => $p->tr('name'), 'description' => $p->tr('description'), 'period' => $p->period,
             'deliveries' => $p->deliveries, 'quantity_per_delivery' => $p->quantity_per_delivery,
             'price' => static::money($p->price), 'old_price' => $p->old_price ? static::money($p->old_price) : null,
+            'compare_total' => ($compare = $p->compareTotal()) > 0 ? static::money($compare) : null,
+            'save_percent' => $p->savePercent(),
             'mosque_eligible' => (bool) $p->mosque_eligible,
             'product' => $p->product ? static::product($p->product) : null,
+        ];
+    }
+
+    public static function offer(Offer $o): array
+    {
+        $items = $o->activeItems();
+
+        return [
+            'id' => $o->id,
+            'name' => $o->tr('name'),
+            'description' => $o->tr('description'),
+            'image_url' => $o->image ? asset('storage/'.$o->image) : null,
+            'price' => static::money($o->bundleTotal()),
+            'items' => $items->map(fn ($i) => [
+                'product_id' => $i->product_id,
+                'qty' => (int) $i->quantity,
+                'product' => static::product($i->product),
+            ])->values(),
+        ];
+    }
+
+    public static function notification(PromoNotification $n, bool $read = false): array
+    {
+        return [
+            'id' => $n->id,
+            'title' => $n->tr('title'),
+            'body' => $n->tr('body'),
+            'link' => $n->link,
+            'read' => $read,
+            'created_at' => $n->created_at?->toIso8601String(),
         ];
     }
 

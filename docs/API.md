@@ -17,7 +17,20 @@ Base URL: `{APP_URL}/api/v1` (currently `https://water.nrunited.com/api/v1`)
 `GET /config` lists the offered channels in `otp_channels` (first is the default). While `demo: true` the code is always 1234.
 
 ## Catalogue (no login needed)
-GET /config, /home (banners, categories, featured), /products?category=slug&mosque=1, /products/{id}, /areas, /mosques?area_id=&q=, /faq, /packages, /coupon-books
+GET /config, /home, /products?category=slug&mosque=1, /products/{id}, /areas, /mosques?area_id=&q=, /faq, /notifications, /terms, /packages, /coupon-books
+
+`GET /config` also returns `support_email`.
+
+`GET /home` returns `banners` (every active banner, in sort order), `categories`, `featured`, `offers` (named bundles with `items` of `product_id`, `qty` and `product`), `packages` (each with `compare_total` and `save_percent`), and `contact` (`phone`, `whatsapp`, `email`). Send a bearer token to also receive `wallet` (`balance`, `points`), `recent_orders` and `unread_notifications`. `save_percent` is the whole percent saved versus buying the package's deliveries separately, or `null` when the package does not cost less.
+
+`GET /notifications` lists active promo notifications (`id`, `title`, `body`, `link`, `read`, `created_at`) and `unread` (0 until you are logged in). `GET /terms` returns `{title, body}` in the request language. The body is empty until an admin writes it.
+
+## Notifications and reorder (login required)
+| Method | Path | Returns |
+|---|---|---|
+| POST | /notifications/read-all | `{unread: 0}` after every current promo is marked read |
+| POST | /notifications/{id}/read | `{unread}` after that promo is marked read |
+| POST | /orders/{number}/reorder | `{added, items:[{product_id, qty, product}]}` — add these to the cart on the phone. 422 when none of the products can be ordered |
 
 ## Addresses and mosques
 GET/POST /addresses, PUT/DELETE /addresses/{id}

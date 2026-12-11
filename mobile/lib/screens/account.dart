@@ -68,6 +68,7 @@ class AccountTab extends StatelessWidget {
           if (u != null) _Row(Icons.location_on_rounded, s.t('addresses'), () => nav.pushNamed('/addresses')),
           _Row(Icons.language_rounded, s.t('language'), () => s.setLang(s.lang == 'ar' ? 'en' : 'ar')),
           _Row(Icons.help_rounded, s.t('faq'), () => nav.pushNamed('/faq')),
+          _Row(Icons.article_outlined, s.t('terms'), () => nav.pushNamed('/terms')),
           if (u != null) _Row(Icons.logout_rounded, s.t('logout'), () => s.logout()),
         ]),
       ),
@@ -439,6 +440,18 @@ class _AddressFormState extends State<AddressForm> {
   }
 }
 
+class _SaveBadge extends StatelessWidget {
+  const _SaveBadge(this.percent);
+  final String percent;
+  @override
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+        decoration: BoxDecoration(color: K.navy, borderRadius: BorderRadius.circular(99)),
+        child: Text(Provider.of<AppState>(context).t('save_percent').replaceAll(':percent', percent),
+            style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800)),
+      );
+}
+
 class PackagesScreen extends StatelessWidget {
   const PackagesScreen({super.key});
   @override
@@ -466,6 +479,10 @@ class PackagesScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Row(children: [
                         Text('${money(p['price'])} ${s.t('kwd')}', style: const TextStyle(fontWeight: FontWeight.w700, color: K.gulf)),
+                        if (p['save_percent'] != null) ...[
+                          const SizedBox(width: 8),
+                          _SaveBadge('${p['save_percent']}'),
+                        ],
                         if (p['old_price'] != null) ...[
                           const SizedBox(width: 8),
                           Text(money(p['old_price']), style: const TextStyle(fontSize: 11, color: K.muted2, decoration: TextDecoration.lineThrough)),

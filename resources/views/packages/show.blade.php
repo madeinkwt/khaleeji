@@ -7,6 +7,8 @@
       <strong>{{ trans_choice('app.deliveries_per', $package->deliveries, ['count' => $package->deliveries]) }}</strong>
       <span class="muted small">{{ __('app.per_delivery', ['qty' => $package->quantity_per_delivery.' × '.$package->product->tr('name')]) }}</span>
       <span class="price">{{ money($package->price) }} {{ __('app.kwd') }}</span>
+      <x-save-badge :percent="$package->savePercent()"/>
+      @if ($package->savePercent())<span class="old-price">{{ money($package->compareTotal()) }} {{ __('app.kwd') }}</span>@endif
     </div>
   </div>
   @if ($package->tr('description'))<p class="muted" style="margin:0">{{ $package->tr('description') }}</p>@endif
